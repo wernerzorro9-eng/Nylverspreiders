@@ -342,6 +342,11 @@ body.mapmode main{max-width:none;padding:0}
  .mnlist{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .view-map .map{height:calc(100vh - 190px);height:calc(100dvh - 190px);min-height:420px}
 }
+@media(min-width:761px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;max-width:none;justify-content:center;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(10,22,40,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(201,165,92,.35)}
+ .ab-in{padding-bottom:14px}
+}
 
 body.mapmode .map,body.mapmode #cv{touch-action:none!important}
 body.mapmode .twohint{display:none!important}
