@@ -367,6 +367,14 @@ body.mapmode .twohint{display:none!important}
 .pki:hover,.pki:focus{background:#F6EEDB}
 .pki.on{background:#F4E9CF;font-weight:700}
 .pk0{padding:16px;margin:0;color:#5A6A82}
+.pkp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:#fff;padding:14px 16px;font:inherit;font-size:17px;font-weight:700;color:#0F2341;border-bottom:1px solid #EEF1F5;cursor:pointer}
+.pkp span{flex:1}.pkp small{color:#8794A8;font-size:13px;font-weight:500}
+.pkp svg{width:20px;height:20px;fill:#B8913F;flex:none}
+.pkp:hover,.pkp:focus{background:#F6EEDB}
+.pkhb{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px}
+.pkb{display:flex;align-items:center;gap:2px;border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.pkb svg{width:18px;height:18px;fill:currentColor}
+.pkb:hover{background:rgba(255,255,255,.2)}
 
 /* hitte-tydlyn */
 .htsum{margin:0 0 12px;font-size:16px}.htsum b{color:#C2410C}
@@ -681,16 +689,24 @@ const provOf=t=>t.prov||(t.grp==='my'||t.grp==='lim'?'Limpopo':SAPROV[t.name]||S
 {const pk=document.getElementById('pick'),pl=document.getElementById('pklist'),pb=document.getElementById('pkbtn');
  const go=(v,final)=>{const q=v.trim().toLowerCase();if(!q)return false;const nm=t=>[t.name.toLowerCase(),(t.alias||'').toLowerCase()];let t=findT(q);if(!t&&final){const c=D.dorpe.filter(t=>nm(t).some(x=>x&&x.startsWith(q))).sort(abc);t=c[0]||D.dorpe.filter(t=>nm(t).some(x=>x&&x.includes(q))).sort(abc)[0]}if(!t)return false;choose(t.name);return true};
  const choose=n=>{sel=n;try{localStorage.setItem('melior-weer-dorp2',sel)}catch(x){}tlDay=0;pk.value=sel;close();sheet()};
- const open=q=>{if(!D)return;q=(q||'').trim().toLowerCase();const by={};D.dorpe.forEach(t=>{if(q&&!(t.name.toLowerCase().includes(q)||(t.alias||'').toLowerCase().includes(q)))return;(by[provOf(t)]=by[provOf(t)]||[]).push(t)});
-  const ps=Object.keys(by).sort((a,b)=>a==='Limpopo'?-1:b==='Limpopo'?1:a.localeCompare(b,'af'));
-  pl.innerHTML=ps.length?ps.map(p=>`<div class="pkg"><div class="pkh">${esc(p)} <span>${by[p].length}</span></div>${by[p].sort(abc).map(t=>`<button type="button" role="option" class="pki${t.name===sel?' on':''}" data-n="${esc(t.name)}">${esc(t.name)}${t.alias?`<small>${esc(t.alias)}</small>`:''}</button>`).join('')}</div>`).join(''):'<p class="pk0">Geen dorp gevind nie</p>';
-  pl.hidden=false;pk.setAttribute('aria-expanded','true');pb.classList.add('open');
-  if(!q){const on=pl.querySelector('.pki.on');if(on)on.scrollIntoView({block:'center'})}else pl.scrollTop=0};
+ const pOrd=(a,b)=>a==='Limpopo'?-1:b==='Limpopo'?1:a.localeCompare(b,'af');
+ const show=()=>{pl.hidden=false;pk.setAttribute('aria-expanded','true');pb.classList.add('open')};
+ const townBtn=t=>`<button type="button" role="option" class="pki${t.name===sel?' on':''}" data-n="${esc(t.name)}">${esc(t.name)}${t.alias?`<small>${esc(t.alias)}</small>`:''}</button>`;
+ const provs=()=>{if(!D)return;const by={};D.dorpe.forEach(t=>{const p=provOf(t);by[p]=(by[p]||0)+1});
+  pl.innerHTML=`<div class="pkh">Kies 'n provinsie</div>`+Object.keys(by).sort(pOrd).map(p=>`<button type="button" class="pkp" data-p="${esc(p)}"><span>${esc(p)}</span><small>${by[p]} dorpe</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 6.3a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 1 1-1.4-1.4l4.3-4.3-4.3-4.3a1 1 0 0 1 0-1.4Z"/></svg></button>`).join('');
+  show();pl.scrollTop=0};
+ const prov=p=>{const ts=D.dorpe.filter(t=>provOf(t)===p).sort(abc);
+  pl.innerHTML=`<div class="pkh pkhb"><button type="button" class="pkb" aria-label="Terug na provinsies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 1 0 1.4L10.4 12l4.3 4.3a1 1 0 1 1-1.4 1.4l-5-5a1 1 0 0 1 0-1.4l5-5a1 1 0 0 1 1.4 0Z"/></svg>Provinsies</button>${esc(p)} <span>${ts.length}</span></div>`+ts.map(townBtn).join('');
+  show();pl.scrollTop=0};
+ const open=q=>{if(!D)return;q=(q||'').trim().toLowerCase();if(!q){provs();return}const by={};D.dorpe.forEach(t=>{if(!(t.name.toLowerCase().includes(q)||(t.alias||'').toLowerCase().includes(q)))return;(by[provOf(t)]=by[provOf(t)]||[]).push(t)});
+  const ps=Object.keys(by).sort(pOrd);
+  pl.innerHTML=ps.length?ps.map(p=>`<div class="pkg"><div class="pkh">${esc(p)} <span>${by[p].length}</span></div>${by[p].sort(abc).map(townBtn).join('')}</div>`).join(''):'<p class="pk0">Geen dorp gevind nie</p>';
+  show();pl.scrollTop=0};
  const close=()=>{pl.hidden=true;pk.setAttribute('aria-expanded','false');pb.classList.remove('open')};
  pb.addEventListener('mousedown',e=>e.preventDefault());
  pb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(pl.hidden)open('');else close()});
  pl.addEventListener('mousedown',e=>e.preventDefault());
- pl.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const b=e.target.closest('.pki');if(b){choose(b.dataset.n);pk.blur()}});
+ pl.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const pp=e.target.closest('.pkp');if(pp){prov(pp.dataset.p);return}if(e.target.closest('.pkb')){provs();return}const b=e.target.closest('.pki');if(b){choose(b.dataset.n);pk.blur()}});
  pk.addEventListener('input',()=>open(pk.value));
  pk.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(D&&!go(pk.value,true))pk.value=sel;close();pk.blur()}else if(e.key==='Escape'){pk.value=sel;close();pk.blur()}});
  pk.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==pk){close();pk.value=sel}},150));
