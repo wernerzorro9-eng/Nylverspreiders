@@ -393,6 +393,7 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
 <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="One-pager">
   <div class="vbar">
     <div class="vtitle" id="vtitle"></div>
+    <button class="vbtn" id="vet" type="button" hidden>Etiket</button>
     <button class="vbtn" id="vpr" type="button">Print</button>
     <button class="vbtn" id="vdl" type="button">Stoor</button>
     <button class="vbtn" id="vsh" type="button">Deel</button>
@@ -612,7 +613,7 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
     vtitle.textContent='';
     vtitle.appendChild(document.createTextNode(v.it.n+(v.it.pn&&v.it.pn[v.pg-1]?' \u2013 '+v.it.pn[v.pg-1]:'')+(v.of>1?' ('+v.pg+'/'+v.of+')':'')));
     vtitle.appendChild(el('small',null,v.it._crop+' \u00b7 '+(vi+1)+'/'+viewPages.length+(v.pg>1?' \u00b7 '+t.more:'')));
-    vopen.textContent=t.full;document.getElementById('vpr').textContent=t.pr;
+    vopen.textContent=t.full;document.getElementById('vpr').textContent=t.pr;(function(){var ve=document.getElementById('vet');if(ve){ve.hidden=brand!=='ty';ve.textContent=lang==='af'?'Etiket':'Label'}})();
     document.getElementById('prev').disabled=vi<=0;document.getElementById('next').disabled=vi>=viewPages.length-1;(function(){var vb=document.getElementById('vnbar');if(!vb){vb=document.createElement('div');vb.id='vnbar';var stg=document.querySelector('.vstage'),cn=document.createElement('span');cn.id='vncount';vb.appendChild(document.getElementById('prev'));vb.appendChild(cn);vb.appendChild(document.getElementById('next'));stg.appendChild(vb)}document.getElementById('vncount').textContent=(vi+1)+' / '+viewPages.length;vb.hidden=viewPages.length<2;document.querySelector('.vstage').classList.toggle('hasnav',viewPages.length>1)})();
   }
 
@@ -808,6 +809,8 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
   document.getElementById('shcp').addEventListener('click',function(){var af=lang==='af',m=shareText()+' '+shareLink();
     var ok=function(){toast(af?'Skakel gekopieer \u2013 plak dit in WhatsApp of e-pos':'Link copied \u2013 paste it into WhatsApp or email');closeSheet()};
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(m):Promise.reject()).then(ok).catch(function(){try{var ta=document.createElement('textarea');ta.value=m;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok()}catch(e){toast(af?'Kopieer is nie hier beskikbaar nie':'Copy not available here')}})});
+  document.getElementById('vet').addEventListener('click',function(){var v=viewPages[vi];if(!v)return;var it=v.it,af=lang==='af';
+    toast(af?'Die etiket vir '+it.n+' kom binnekort':'The label for '+it.n+' is coming soon')});
   document.getElementById('shsv').addEventListener('click',function(){closeSheet();document.getElementById('vdl').click()});
   // "Deel" shares a LINK that opens this one-pager in the app (plus the product name), not the picture
   var APPURL=location.origin+location.pathname;
