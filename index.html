@@ -382,7 +382,6 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
   <div class="bar">
     <p class="meta" id="meta"></p>
     <button type="button" id="dlall" class="dlall" hidden></button>
-    <button type="button" id="selbtn" class="selbtn" hidden></button>
   </div>
   <nav class="chips" id="chips" aria-label="Gewasse"></nav>
   <div id="out"></div>
@@ -497,102 +496,125 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
   }
   function rank(h){return h.map(function(v,i){return [v,i]}).sort(function(a,b){return (b[0][0]._sc-a[0][0]._sc)||(a[1]-b[1])}).map(function(v){return v[0]})}
 
-  /* ---------- kies 'n paar foto's en deel hulle saam ----------
+  /* ---------- kies een of meer one-pagers (blokkie links bo) en deel / stoor / druk hulle saam ----------
      SEL hou elke gekose bladsy (sleutel = prentpad). Die keuses bly wanneer jy soek of 'n ander verskaffer oopmaak. */
-  var selMode=false,SEL=new Map(),PREP=new Map(),prepQ=[],prepRun=0,selWaiting=false;
+  var SEL=new Map(),PREP=new Map(),prepQ=[],prepRun=0,selWaiting=false;
   function selAf(){return ui()==='af'}
   function selPages(it){if(it.k==='pdf')return [it.f];if(it.k!=='img'||!it.p)return [];return it.p.slice()}
   function selState(it){var ps=selPages(it),n=0;ps.forEach(function(f){if(SEL.has(f))n++});return !ps.length?0:n===ps.length?2:n?1:0}
-  function selMark(c,it){var st=selState(it);c.classList.toggle('sel',st===2);c.classList.toggle('part',st===1);var k=c.querySelector('.ck');if(k)k.textContent=st?'✓':'';c.setAttribute('aria-pressed',selMode?String(st===2):'false')}
-  function selName(e){var b=(e.it.n+(e.of>1?' ('+e.pg+')':'')).replace(/[\\/:*?"<>|]+/g,'-').trim();return b}
+  function selMark(c,it){var st=selState(it);c.classList.toggle('sel',st===2);c.classList.toggle('part',st===1);var k=c.querySelector('.selck');if(k){k.textContent=st?'✓':'';k.setAttribute('aria-checked',st===2?'true':st===1?'mixed':'false')}}
+  function selMarkAll(){document.querySelectorAll('.item').forEach(function(c){if(c._it)selMark(c,c._it)})}
+  function selName(e){return (e.it.n+(e.of>1?' ('+e.pg+')':'')).replace(/[\\/:*?"<>|]+/g,'-').trim()}
   function selAddPage(it,f,pg,of,K,crop){if(SEL.has(f))return;SEL.set(f,{it:it,f:f,pg:pg,of:of,K:K,crop:crop,pdf:it.k==='pdf'});selPrep(f)}
   function selItem(it,crop,K,c){var ps=selPages(it);if(!ps.length)return;var all=selState(it)===2;
     ps.forEach(function(f,i){if(all)SEL.delete(f);else selAddPage(it,f,i+1,ps.length,K,crop)});
-    if(c)selMark(c,it);selUpd()}
+    if(!all&&!window._selHint){window._selHint=1;toast(selAf()?'Gekies. Kies gerus nog – ook by ’n ander verskaffer of na ’n soektog. Deel, stoor of druk dan regs.':'Selected. Pick more – also at another supplier or after a search. Then share, save or print on the right.')}
+    selMarkAll();selUpd()}
   // berei die foto's in die agtergrond voor sodat "Deel" dadelik kan werk
-  function selPrep(f){if(PREP.has(f))return;var rec={st:0};PREP.set(f,rec);prepQ.push(f);selPump()}
-  function selPump(){while(prepRun<2&&prepQ.length){var f=prepQ.shift(),rec=PREP.get(f),e=SEL.get(f);if(!rec||!e){continue}prepRun++;
+  function selPrep(f){if(PREP.has(f))return;var rec={st:0};rec.p=new Promise(function(r){rec.done=r});PREP.set(f,rec);prepQ.push(f);selPump()}
+  function selPump(){while(prepRun<2&&prepQ.length){var f=prepQ.shift(),rec=PREP.get(f),e=SEL.get(f);if(!rec)continue;if(!e){PREP.delete(f);rec.done();continue}prepRun++;
     (function(f,rec,e){var p=e.pdf?fetch(f).then(function(r){if(!r.ok)throw 0;return r.blob()}):jpgOf(f,true,0.9);
-      p.then(function(b){rec.blob=b;rec.st=1}).catch(function(){rec.st=-1}).then(function(){prepRun--;selUpd();selPump()})})(f,rec,e)}}
-  function selFiles(){var used={},out=[];SEL.forEach(function(e,f){var r=PREP.get(f);if(!r||r.st!==1)return;var nm=selName(e),q=nm,c=2;while(used[q])q=nm+' '+(c++);used[q]=1;
+      p.then(function(b){rec.blob=b;rec.st=1}).catch(function(){rec.st=-1}).then(function(){prepRun--;rec.done();selUpd();selPump()})})(f,rec,e)}}
+  function selReady(){var ps=[];SEL.forEach(function(e,f){selPrep(f);ps.push(PREP.get(f).p)});return Promise.all(ps)}
+  function selFiles(onlyImg){var used={},out=[];SEL.forEach(function(e,f){var r=PREP.get(f);if(!r||r.st!==1)return;if(onlyImg&&e.pdf)return;var nm=selName(e),q=nm,c=2;while(used[q])q=nm+' '+(c++);used[q]=1;
       var ext=e.pdf?'.pdf':'.jpg',tp=e.pdf?'application/pdf':'image/jpeg';try{out.push(new File([r.blob],'Nylverspreiders - '+q+ext,{type:tp}))}catch(x){}});return out}
   function selCounts(){var ready=0,fail=0,items={};SEL.forEach(function(e,f){items[e.it.n+'|'+e.K]=1;var r=PREP.get(f);if(r&&r.st===1)ready++;else if(r&&r.st===-1)fail++});return {n:SEL.size,items:Object.keys(items).length,ready:ready,fail:fail}}
-  var selbar=document.createElement('div');selbar.id='selbar';selbar.hidden=true;
-  selbar.innerHTML='<button type="button" class="sx" id="selx"></button><button type="button" class="sc" id="selc"></button><button type="button" class="ss" id="sels"></button>';
+  var selbar=document.createElement('div');selbar.id='selbar';selbar.hidden=true;selbar.setAttribute('role','region');
+  selbar.innerHTML='<button type="button" class="sc" id="selc"></button><button type="button" class="sb main" id="sels"></button><button type="button" class="sb" id="selsv"></button><button type="button" class="sb" id="selpr"></button><button type="button" class="sx" id="selx"></button>';
   document.body.appendChild(selbar);
+  var mprint=document.createElement('div');mprint.id='mprint';document.body.appendChild(mprint);
   var selsh=document.createElement('div');selsh.className='dlg';selsh.id='selsh';selsh.hidden=true;selsh.style.zIndex='31';selsh.setAttribute('role','dialog');selsh.setAttribute('aria-modal','true');
-  selsh.innerHTML='<div class="box"><p id="selst"></p><p class="hint" id="selhint"></p><div class="sl" id="sellist"></div><button type="button" class="b wa" id="selshare"></button><button type="button" class="b" id="selzip"></button><button type="button" class="b" id="selclr"></button><button type="button" class="b x" id="selclose"></button></div>';
+  selsh.innerHTML='<div class="box"><p id="selst"></p><div class="sl" id="sellist"></div><button type="button" class="b" id="selclr"></button><button type="button" class="b x" id="selclose"></button></div>';
   document.body.appendChild(selsh);
-  function selBtnUpd(){var b=document.getElementById('selbtn');if(!b)return;var af=selAf(),tk=document.body.classList.contains('tkmode');
-    b.hidden=tk;b.classList.toggle('on',selMode);b.textContent=selMode?(af?'✓ Klaar met kies':'✓ Done selecting'):(af?'☐ Kies foto’s om te deel':'☐ Select photos to share')}
-  function selUpd(){var af=selAf(),c=selCounts(),bar=document.getElementById('selbar');
-    document.body.classList.toggle('selmode',selMode);selBtnUpd();
-    bar.hidden=!(selMode||c.n);
-    document.getElementById('selx').textContent='✕';document.getElementById('selx').title=af?'Kanselleer en maak skoon':'Cancel and clear';
+  function selUpd(){var af=selAf(),c=selCounts(),bar=document.getElementById('selbar'),busy=c.ready+c.fail<c.n;
+    bar.hidden=!c.n;document.body.classList.toggle('hassel',!!c.n);bar.setAttribute('aria-label',af?'Gekose one-pagers':'Selected one-pagers');
     var cc=document.getElementById('selc');cc.textContent='';
-    cc.appendChild(document.createTextNode(c.n?(af?c.n+(c.n===1?' foto gekies':' foto’s gekies'):c.n+(c.n===1?' photo selected':' photos selected')):(af?'Tik op produkte om te kies':'Tap products to select')));
-    cc.appendChild(el('small',null,c.n?(af?'Tik hier om te sien of te verwyder':'Tap here to view or remove'):(af?'Jy kan soek of ’n ander verskaffer oopmaak':'You can search or open another supplier')));
-    var sb=document.getElementById('sels'),busy=c.ready+c.fail<c.n;sb.disabled=!c.n;sb.classList.toggle('ready',selWaiting&&!busy);
-    sb.textContent=!c.n?(af?'📤 Deel':'📤 Share'):busy&&selWaiting?(af?'Berei voor '+(c.ready+c.fail)+'/'+c.n+'…':'Preparing '+(c.ready+c.fail)+'/'+c.n+'…'):(selWaiting?(af?'📤 Deel nou':'📤 Share now'):(af?'📤 Deel':'📤 Share'));
-    if(selWaiting&&!busy){/* klaar voorberei: wag vir die tweede tik */}
+    cc.appendChild(document.createTextNode(af?c.n+(c.n===1?' one-pager gekies':' one-pagers gekies'):c.n+(c.n===1?' one-pager selected':' one-pagers selected')));
+    cc.appendChild(el('small',null,busy?(af?'Berei voor '+(c.ready+c.fail)+'/'+c.n+'…':'Preparing '+(c.ready+c.fail)+'/'+c.n+'…'):(af?'Tik hier om die lys te sien':'Tap here to see the list')));
+    var sb=document.getElementById('sels');sb.classList.toggle('ready',selWaiting&&!busy);
+    sb.textContent=selWaiting&&!busy?(af?'📤 Deel nou':'📤 Share now'):selWaiting?(af?'⏳ Berei voor…':'⏳ Preparing…'):(af?'📤 Deel':'📤 Share');
+    document.getElementById('selsv').textContent=af?'⬇ Stoor':'⬇ Save';
+    document.getElementById('selpr').textContent=af?'🖨 Druk':'🖨 Print';
+    document.getElementById('selx').textContent=af?'Maak skoon':'Clear';
     try{selVUpd()}catch(x){}
     if(!selsh.hidden)selList()}
-  function selSetMode(on){selMode=on;if(on&&!window._selHint){window._selHint=1;toast(selAf()?'Tik op produkte om hulle te kies. Jy kan soek of ’n ander verskaffer oopmaak – jou keuses bly.':'Tap products to select them. You can search or open another supplier – your picks stay.')}
-    document.querySelectorAll('#out .item').forEach(function(c){if(c._it)selMark(c,c._it)});selUpd()}
-  function selClear(){SEL.clear();selWaiting=false;document.querySelectorAll('#out .item').forEach(function(c){if(c._it)selMark(c,c._it)});selUpd()}
-  function selZip(){var af=selAf(),files=selFiles();if(!files.length){toast(af?'Die foto’s is nog nie gereed nie':'The photos are not ready yet');return}
-    var z=new Zip();Promise.all(files.map(function(f){return f.arrayBuffer().then(function(a){z.add(f.name,a)})})).then(function(){return saveBlob(z.blob(),'Nylverspreiders-'+files.length+(af?'-fotos':'-photos')+'.zip')}).catch(function(){toast(af?'Kon nie stoor nie':'Could not save')})}
+  function selClear(){SEL.clear();selWaiting=false;selMarkAll();selUpd()}
+  function selBusy(on){['sels','selsv','selpr'].forEach(function(id){document.getElementById(id).disabled=on})}
+  function selSave(){var af=selAf();if(!SEL.size)return;selBusy(true);toast(af?'Berei voor…':'Preparing…');
+    selReady().then(function(){var files=selFiles(),c=selCounts();if(c.fail)toast(af?c.fail+' kon nie gelaai word nie':c.fail+' could not be loaded');
+      if(!files.length)return;if(files.length===1)return saveBlob(files[0],files[0].name);
+      var z=new Zip();return Promise.all(files.map(function(x){return x.arrayBuffer().then(function(a){z.add(x.name,a)})})).then(function(){return saveBlob(z.blob(),'Nylverspreiders-'+files.length+(af?'-one-pagers':'-one-pagers')+'.zip')})})
+      .catch(function(){toast(af?'Kon nie stoor nie':'Could not save')}).then(function(){selBusy(false)})}
+  // druk: elke one-pager op sy eie A4-bladsy; werk druk nie hier nie, kry jy een PDF met al die bladsye
+  function mPdf(blobs){return Promise.all(blobs.map(function(b){return b.arrayBuffer()})).then(function(abs){
+    var enc=new TextEncoder(),parts=[],off=[],len=0,PW=595.28,PH=841.89,n=abs.length;function add(x){var u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length}
+    add('%PDF-1.4\n');var kids=[];for(var i=0;i<n;i++)kids.push((3+i*3)+' 0 R');
+    off[1]=len;add('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');off[2]=len;add('2 0 obj\n<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>\nendobj\n');
+    abs.forEach(function(ab,i){var d=new Uint8Array(ab),w=0,h=0;for(var j=2;j<d.length;){if(d[j]!==0xFF){j++;continue}var m=d[j+1];if(m>=0xC0&&m<=0xC3){h=d[j+5]*256+d[j+6];w=d[j+7]*256+d[j+8];break}j+=2+d[j+2]*256+d[j+3]}
+      var sc=Math.min(PW/w,PH/h),dw=w*sc,dh=h*sc,cs='q '+dw.toFixed(2)+' 0 0 '+dh.toFixed(2)+' '+((PW-dw)/2).toFixed(2)+' '+((PH-dh)/2).toFixed(2)+' cm /I0 Do Q',p=3+i*3;
+      off[p]=len;add(p+' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /I0 '+(p+1)+' 0 R >> >> /Contents '+(p+2)+' 0 R >>\nendobj\n');
+      off[p+1]=len;add((p+1)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+d.length+' >>\nstream\n');add(d);add('\nendstream\nendobj\n');
+      off[p+2]=len;add((p+2)+' 0 obj\n<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream\nendobj\n')});
+    var tot=3+n*3,x=len,xr='xref\n0 '+tot+'\n0000000000 65535 f \n';for(var k=1;k<tot;k++)xr+=('0000000000'+off[k]).slice(-10)+' 00000 n \n';
+    add(xr+'trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})})}
+  function selPrint(){var af=selAf();if(!SEL.size)return;selBusy(true);toast(af?'Berei die bladsye vir druk voor…':'Preparing the pages for printing…');
+    selReady().then(function(){var bl=[];SEL.forEach(function(e,f){var r=PREP.get(f);if(r&&r.st===1&&!e.pdf)bl.push(r.blob)});if(!bl.length){toast(af?'Niks om te druk nie':'Nothing to print');return}
+      var urls=bl.map(function(b){return URL.createObjectURL(b)});mprint.textContent='';
+      return Promise.all(urls.map(function(u){return new Promise(function(r){var d=el('div','pg'),im=new Image();im.onload=im.onerror=function(){r()};im.src=u;d.appendChild(im);mprint.appendChild(d)})})).then(function(){
+        document.body.classList.add('mprinting');var t0=Date.now(),ok=true;try{window.print()}catch(e){ok=false}
+        document.body.classList.remove('mprinting');setTimeout(function(){urls.forEach(function(u){URL.revokeObjectURL(u)});mprint.textContent=''},60000);
+        if(!ok||Date.now()-t0<400)return mPdf(bl).then(function(pdf){toast(af?'Druk is nie direk hier beskikbaar nie – maak die PDF oop en druk dit':'Printing is not available here – open the PDF and print it');return saveBlob(pdf,'Nylverspreiders-'+bl.length+'-one-pagers.pdf')})})})
+      .catch(function(){toast(af?'Kon nie druk nie':'Could not print')}).then(function(){selBusy(false)})}
   function selShare(){var af=selAf(),c=selCounts();if(!c.n)return;
-    if(c.ready+c.fail<c.n){selWaiting=true;selUpd();toast(af?'Die foto’s word voorberei – tik weer op “Deel nou” as hulle gereed is':'Preparing the photos – tap “Share now” again when ready');return}
+    if(c.ready+c.fail<c.n){selWaiting=true;selUpd();toast(af?'Die one-pagers word voorberei – tik weer op “Deel nou” as hulle gereed is':'Preparing the one-pagers – tap “Share now” again when ready');return}
     var files=selFiles();selWaiting=false;
-    if(c.fail)toast(af?c.fail+' foto’s kon nie gelaai word nie':c.fail+' photos could not be loaded');
+    if(c.fail)toast(af?c.fail+' kon nie gelaai word nie':c.fail+' could not be loaded');
     if(!files.length){selUpd();return}
-    var data={files:files,title:'Nylverspreiders'};
     if(navigator.share&&navigator.canShare&&navigator.canShare({files:files})){
-      navigator.share(data).then(function(){toast(af?'Gedeel ✓':'Shared ✓')}).catch(function(e){if(e&&e.name==='AbortError')return;toast(af?'Deel het nie gewerk nie – die foto’s word as een ZIP gestoor':'Sharing failed – saving the photos as one ZIP');selZip()});
-    }else{toast(af?'Jou toestel kan nie baie foto’s direk deel nie – hulle word as een ZIP gestoor':'Your device cannot share several photos directly – saving them as one ZIP');selZip()}
+      navigator.share({files:files,title:'Nylverspreiders'}).then(function(){toast(af?'Gedeel ✓':'Shared ✓')}).catch(function(e){if(e&&e.name==='AbortError')return;toast(af?'Deel het nie gewerk nie – hulle word gestoor':'Sharing failed – saving them instead');selSave()});
+    }else{toast(af?'Hierdie toestel kan nie foto’s direk deel nie – hulle word gestoor sodat jy hulle kan aanheg':'This device cannot share photos directly – saving them so you can attach them');selSave()}
     selUpd()}
   function selList(){var af=selAf(),box=document.getElementById('sellist'),c=selCounts();box.textContent='';
-    document.getElementById('selst').textContent=af?'Jou gekose foto’s ('+c.n+')':'Your selected photos ('+c.n+')';
-    document.getElementById('selhint').textContent=af?'Die foto’s kry die Nylverspreiders-watermerk en ons nommer, net soos wanneer jy een deel.':'The photos get the Nylverspreiders watermark and our number, just like when you share one.';
+    document.getElementById('selst').textContent=af?'Gekose one-pagers ('+c.n+')':'Selected one-pagers ('+c.n+')';
     var groups=[],gi={};SEL.forEach(function(e,f){var k=e.it.n+'|'+e.K;if(!(k in gi)){gi[k]=groups.length;groups.push({e:e,fs:[]})}groups[gi[k]].fs.push(f)});
-    if(!groups.length)box.appendChild(el('p','hint',af?'Nog niks gekies nie.':'Nothing selected yet.'));
     groups.forEach(function(g){var r=el('div','sr'),sp=el('span',null,g.e.it.n);var b=brandOf(g.e.K)==='ag'?'Agricol':srcName(g.e.K);
       sp.appendChild(el('small',null,b+(g.e.crop?' · '+g.e.crop:'')+(g.e.of>1?' · '+(af?g.fs.length+' van '+g.e.of+' bladsye':g.fs.length+' of '+g.e.of+' pages'):'')));
-      var x=el('button',null,'✕');x.type='button';x.title=af?'Verwyder':'Remove';x.addEventListener('click',function(){g.fs.forEach(function(f){SEL.delete(f)});document.querySelectorAll('#out .item').forEach(function(c){if(c._it)selMark(c,c._it)});selUpd()});
+      var x=el('button',null,'✕');x.type='button';x.title=af?'Verwyder':'Remove';x.addEventListener('click',function(){g.fs.forEach(function(f){SEL.delete(f)});selMarkAll();selUpd();if(!SEL.size)selsh.hidden=true});
       r.appendChild(sp);r.appendChild(x);box.appendChild(r)});
-    var sh=document.getElementById('selshare'),busy=c.ready+c.fail<c.n;sh.disabled=!c.n;
-    sh.textContent=busy?(af?'Berei voor '+(c.ready+c.fail)+'/'+c.n+'…':'Preparing '+(c.ready+c.fail)+'/'+c.n+'…'):(af?'📤 Deel al die foto’s':'📤 Share all photos');
-    document.getElementById('selzip').textContent=af?'⬇ Stoor as een ZIP-lêer':'⬇ Save as one ZIP file';document.getElementById('selzip').disabled=!c.n||busy;
-    document.getElementById('selclr').textContent=af?'Maak alles skoon':'Clear all';document.getElementById('selclr').disabled=!c.n;
-    document.getElementById('selclose').textContent=af?'Kies nog':'Select more'}
-  document.getElementById('selbtn').addEventListener('click',function(){selSetMode(!selMode)});
-  document.getElementById('selx').addEventListener('click',function(){selMode=false;selClear()});
+    document.getElementById('selclr').textContent=af?'Maak alles skoon':'Clear all';
+    document.getElementById('selclose').textContent=af?'Maak toe':'Close'}
+  document.getElementById('selx').addEventListener('click',selClear);
   document.getElementById('selc').addEventListener('click',function(){if(!SEL.size)return;selList();selsh.hidden=false});
   document.getElementById('sels').addEventListener('click',selShare);
-  document.getElementById('selshare').addEventListener('click',function(){var c=selCounts();if(c.ready+c.fail<c.n){selWaiting=true;selUpd();return}selsh.hidden=true;selShare()});
-  document.getElementById('selzip').addEventListener('click',function(){selsh.hidden=true;selZip()});
+  document.getElementById('selsv').addEventListener('click',selSave);
+  document.getElementById('selpr').addEventListener('click',selPrint);
   document.getElementById('selclr').addEventListener('click',function(){selsh.hidden=true;selClear()});
   document.getElementById('selclose').addEventListener('click',function(){selsh.hidden=true});
   selsh.addEventListener('click',function(e){if(e.target===selsh)selsh.hidden=true});
   // in die kyker: kies net die bladsy wat oop is
-  function selVUpd(){var b=document.getElementById('vsel');if(!b||!viewPages||!viewPages[vi])return;var on=SEL.has(viewPages[vi].f),af=selAf();b.classList.toggle('on',on);b.textContent=on?(af?'✓ Gekies':'✓ Selected'):(af?'＋ Kies':'＋ Select')}
+  function selVUpd(){var b=document.getElementById('vsel');if(!b||!viewPages||!viewPages[vi])return;var on=SEL.has(viewPages[vi].f),af=selAf();b.classList.toggle('on',on);b.textContent=on?(af?'☑ Gekies':'☑ Selected'):(af?'☐ Kies':'☐ Select')}
   document.getElementById('vsel').addEventListener('click',function(){var v=viewPages[vi];if(!v)return;
-    if(SEL.has(v.f))SEL.delete(v.f);else{if(!selMode)selSetMode(true);selAddPage(v.it,v.f,v.pg,v.of,v.it._key||key(),v.it._crop||'')}
-    document.querySelectorAll('#out .item').forEach(function(c){if(c._it)selMark(c,c._it)});selUpd()});
-  // lank druk op 'n produk = begin kies
-  function selLong(c,it,crop,K){var tm=null,x0=0,y0=0;
-    c.addEventListener('pointerdown',function(e){if(e.button)return;x0=e.clientX;y0=e.clientY;clearTimeout(tm);tm=setTimeout(function(){tm=null;window._selSkip=1;if(!selMode)selSetMode(true);selItem(it,crop,K,c);try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}},480)});
+    if(SEL.has(v.f))SEL.delete(v.f);else selAddPage(v.it,v.f,v.pg,v.of,v.it._key||key(),v.it._crop||'');selMarkAll();selUpd()});
+  // die blokkie links bo op elke produk; lank druk op 'n produk kies hom ook
+  function selBox(c,it,crop,K){var k=el('span','selck');k.setAttribute('role','checkbox');k.setAttribute('tabindex','0');k.setAttribute('aria-label',(selAf()?'Kies ':'Select ')+it.n);
+    var go=function(e){e.preventDefault();e.stopPropagation();selItem(it,crop,K,c)};
+    k.addEventListener('click',go);k.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter')go(e)});
+    ['pointerdown','mousedown','touchstart'].forEach(function(ev){k.addEventListener(ev,function(e){e.stopPropagation()},{passive:true})});
+    c.insertBefore(k,c.firstChild);c._it=it;
+    var tm=null,x0=0,y0=0;
+    c.addEventListener('pointerdown',function(e){if(e.button||e.target===k)return;x0=e.clientX;y0=e.clientY;clearTimeout(tm);tm=setTimeout(function(){tm=null;window._selSkip=1;selItem(it,crop,K,c);try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}},500)});
     var stop=function(){clearTimeout(tm);tm=null};
     c.addEventListener('pointermove',function(e){if(tm&&(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10))stop()});
     c.addEventListener('pointerup',stop);c.addEventListener('pointercancel',stop);c.addEventListener('pointerleave',stop);
-    c.addEventListener('contextmenu',function(e){if(selMode||window._selSkip)e.preventDefault()})}
+    c.addEventListener('contextmenu',function(e){if(window._selSkip)e.preventDefault()});
+    c.addEventListener('click',function(e){if(window._selSkip){window._selSkip=0;e.preventDefault();e.stopImmediatePropagation()}},true);
+    selMark(c,it)}
   function tab(it,crop,K,showSrc,list){
     var isPdf=it.k==='pdf', isSoon=it.k==='soon', c, t=T[ui()], spg0=inSearch?(it._spg||0):0;
     if(isSoon){c=el('div','item soon')}
     else if(isPdf){c=el('a','item');c.href=it.f;c.target='_blank';c.rel='noopener'}
-    else{c=el('button','item');c.type='button';c.addEventListener('click',function(){if(window._selSkip){window._selSkip=0;return}if(selMode){selItem(it,crop,K,c);return}if(brandOf(K)==='hy'&&it.p.length>1){if(!inSearch&&it.pn)toggleCv(c,it);else openViewer([it],0,spg0)}else{var L2=list;if(inSearch){var G=(DATA[K]||[]).filter(function(g){return g.c===crop&&g.i.indexOf(it)>=0})[0];if(G){L2=G.i.filter(function(x){return x.k==='img'});L2.forEach(function(x){x._crop=crop;x._key=K})}}openViewer(L2,Math.max(0,L2.indexOf(it)),spg0)}})}
-    if(!isSoon){c.insertBefore(el('span','ck'),c.firstChild);c._it=it;selLong(c,it,crop,K);if(isPdf)c.addEventListener('click',function(e){if(window._selSkip){window._selSkip=0;e.preventDefault();return}if(selMode){e.preventDefault();selItem(it,crop,K,c)}});selMark(c,it)}
+    else{c=el('button','item');c.type='button';c.addEventListener('click',function(){if(brandOf(K)==='hy'&&it.p.length>1){if(!inSearch&&it.pn)toggleCv(c,it);else openViewer([it],0,spg0)}else{var L2=list;if(inSearch){var G=(DATA[K]||[]).filter(function(g){return g.c===crop&&g.i.indexOf(it)>=0})[0];if(G){L2=G.i.filter(function(x){return x.k==='img'});L2.forEach(function(x){x._crop=crop;x._key=K})}}openViewer(L2,Math.max(0,L2.indexOf(it)),spg0)}})}
+    if(!isSoon)selBox(c,it,crop,K);
     var m=el('span','mark'), li=new Image();li.src=MARKS[brandOf(K)];li.alt=brandOf(K)==='ag'?'Agricol':srcName(K);m.appendChild(li);c.appendChild(m);
     var np=(isPdf||isSoon)?1:it.p.length;
     var n=el('span','name',it.n);n.appendChild(el('span','sub',(inSearch&&it._m?it._m+' \u00b7 ':'')+(isSoon?(it.a||crop):(it.s||crop))+(showSrc?' \u00b7 '+srcName(K):'')));c.appendChild(n);
@@ -1323,34 +1345,39 @@ while(n<40&&row.scrollWidth>row.clientWidth+1){fs-=0.5;root.style.setProperty('-
 var items=[].slice.call(row.children),tot=items.reduce(function(a,c){return a+c.getBoundingClientRect().width},0);var tries=0;
 var mg=Math.max(14,window.innerWidth*0.045);while(tries<40&&tot+(items.length-1)*mg>row.clientWidth){fs-=0.5;root.style.setProperty('--navfs',fs+'px');tot=items.reduce(function(a,c){return a+c.getBoundingClientRect().width},0);tries++}}
 window.addEventListener('resize',fit);window.addEventListener('load',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);setTimeout(fit,0);document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.hm-lang'))setTimeout(fit,50)})})();</script><style>@media (max-width:480px){.cbox .chd{padding:8px 12px}.cbox .chd h3{font-size:1.15rem}.cbox .chd svg{width:22px;height:22px}.cbox .ctabs{padding:8px 10px 0;gap:6px}.cbox .ctabs button{padding:5px 10px;font-size:.85rem}.cbody.cbody2{padding:8px 10px 12px}.cbody2 .csec{padding:8px 10px;margin-bottom:8px}.cbody2 .csh{font-size:.92rem;margin-bottom:6px}.cbody2 .cf{margin-bottom:6px}.cbody2 .cfl{font-size:.8rem;margin-bottom:2px}.cbody2 .cfi{font-size:1rem;padding:6px 10px}.cbody2 .cfu{min-width:40px;font-size:.85rem}.cbody2 .cres{padding:4px 10px;margin:4px 0 6px}.cbody2 .crow{padding:2px 0;font-size:.85rem}.cbody2 .crow.cmain .crv{font-size:.95rem}.cbody2 .cmsg{font-size:.85rem}.cbody2 .cclr{padding:5px 12px;font-size:.85rem}.cbody2 .chint{font-size:.75rem;margin-bottom:4px}.cbody2 .cub{font-size:.75rem;padding:3px 8px}.cbody2 .cdisp{min-height:64px;padding:8px 12px;margin-bottom:8px}.cbody2 .cdval{font-size:1.8rem}.cbody2 .cdexp{font-size:.85rem}.cbody2 .ck{min-height:50px;font-size:1.35rem}.cbody2 .ckeys{gap:6px}}</style><style>@media (max-width:480px){.cbody2 .ck.csci{font-size:1.05rem;min-height:42px}}</style><style>.cbody2 .csec{overflow:hidden}.cbody2 .csh{background:#2a4500;color:#fff;margin:-12px -14px 12px;padding:9px 14px;font-size:1.08rem;font-weight:800;letter-spacing:.01em;border-bottom:3px solid var(--accent)}@media (max-width:480px){.cbody2 .csh{margin:-8px -10px 8px;padding:7px 10px;font-size:.98rem}}</style><style>
-/* ---- kies en deel meer as een foto ---- */
-.selbtn{font:inherit;font-weight:700;font-size:.95rem;border:2px solid var(--brand);color:var(--brand);background:#fff;border-radius:999px;padding:7px 16px;cursor:pointer;margin-left:auto}
-.selbtn.on{background:var(--brand);color:#fff}
-.item .ck{display:none;flex:0 0 26px;box-sizing:border-box;align-self:center;width:26px!important;height:26px!important;min-height:0!important;max-height:26px;padding:0!important;border-radius:50%;border:2px solid #9aa58c;background:#fff;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px;line-height:1}
-body.selmode .item:not(.soon) .ck{display:flex}
-.item.sel{border-color:#8fc33a!important;box-shadow:0 0 0 2px #8fc33a inset;background:rgba(143,195,58,.18)}
-.item.sel .ck{background:#5c9a1b;border-color:#8fc33a}
-.item.part .ck{background:#9fbf6a;border-color:#9fbf6a}
-body.selmode .item .tag{display:none}
-body.selmode #out{padding-bottom:110px}
-#selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:19;width:min(640px,calc(100vw - 20px));background:#1f3a06;color:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:flex;align-items:center;gap:8px;padding:8px;font:600 15px Inter,Arial,sans-serif}
-#selbar[hidden]{display:none}
-#selbar button{font:inherit;border:0;border-radius:11px;cursor:pointer;padding:11px 12px;white-space:nowrap}
-#selbar .sx{background:rgba(255,255,255,.14);color:#fff}
-#selbar .sc{flex:1;min-width:0;text-align:left;background:none;color:#fff;overflow:hidden;text-overflow:ellipsis}
-#selbar .sc small{display:block;font-weight:500;opacity:.8;font-size:.78rem}
-#selbar .ss{background:var(--accent);color:#fff;font-weight:800}
-#selbar .ss:disabled{opacity:.55;cursor:default}
-#selbar .ss.ready{animation:selp 1s ease-in-out 3}
-@keyframes selp{50%{transform:scale(1.07)}}
+/* ---- kies een of meer one-pagers met die blokkie links bo, dan deel / stoor / druk ---- */
+.item{position:relative}
+.item .selck{position:absolute;top:5px;left:5px;z-index:2;width:22px;height:22px;box-sizing:border-box;border-radius:5px;border:2px solid #8a9a74;background:#fff;display:flex;align-items:center;justify-content:center;font:800 14px/1 Arial,sans-serif;color:#fff;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);padding:0;margin:0}
+.item .selck:hover{border-color:#8fc33a}
+.item .selck:focus-visible{outline:3px solid #ff6a06;outline-offset:1px}
+.item.sel{border-color:#8fc33a!important;box-shadow:0 0 0 2px #8fc33a inset;background:rgba(143,195,58,.16)}
+.item.sel .selck,.item.part .selck{background:#5c9a1b;border-color:#8fc33a}
+.item.part .selck{background:#9fbf6a}
+#selbar{position:fixed;z-index:26;right:20px;top:50%;transform:translateY(-50%);width:230px;background:#fff;color:#1c2614;border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.45);border-top:5px solid #ff6a06;display:flex;flex-direction:column;gap:8px;padding:14px;font:600 15px Inter,Arial,sans-serif}
+#selbar[hidden],#viewer:not([hidden])~#selbar{display:none!important}
+#selbar .sc{background:none;border:0;padding:0 0 4px;text-align:left;font:inherit;font-size:1.05rem;font-weight:800;color:#1c2614;cursor:pointer}
+#selbar .sc small{display:block;font-weight:500;font-size:.8rem;color:#5b6650;margin-top:2px}
+#selbar .sb{font:inherit;font-weight:800;border-radius:10px;padding:12px;cursor:pointer;border:2px solid #385b00;background:#fff;color:#385b00;text-align:left}
+#selbar .sb.main{background:#ff6a06;border-color:#ff6a06;color:#fff}
+#selbar .sb:disabled{opacity:.55;cursor:default}
+#selbar .sb.ready{animation:selp 1s ease-in-out 3}
+#selbar .sx{font:inherit;font-size:.85rem;border:0;background:none;color:#5b6650;text-decoration:underline;cursor:pointer;padding:4px}
+@keyframes selp{50%{transform:scale(1.05)}}
+@media (max-width:899px){#selbar{right:auto;left:50%;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100vw - 16px));flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px;gap:6px}
+  #selbar .sc{flex:1 1 100%;padding:0}#selbar .sb{flex:1;text-align:center;padding:11px 6px}#selbar .sx{flex:none}
+  body.hassel #out{padding-bottom:140px}}
 #selsh .box{width:min(440px,100%);max-height:calc(100vh - 40px);text-align:left}
-#selsh .sl{overflow:auto;max-height:46vh;display:flex;flex-direction:column;gap:6px;margin:4px 0}
+#selsh .sl{overflow:auto;max-height:50vh;display:flex;flex-direction:column;gap:6px;margin:4px 0}
 #selsh .sr{display:flex;align-items:center;gap:10px;border:1px solid #d9dfcd;border-radius:10px;padding:8px 10px}
 #selsh .sr span{flex:1;min-width:0;font-weight:600}
 #selsh .sr small{display:block;font-weight:500;color:#5b6650}
 #selsh .sr button{border:0;color:#333;background:#ece7dd;border-radius:8px;width:34px;height:34px;font-size:16px;cursor:pointer;flex:none}
-#selsh #selclose{color:#1c2614;border-color:#1c2614}#selsh .b:disabled{opacity:.5}#selsh .hint{font-size:.85rem;color:#5b6650;margin:0}
-#vsel.on{background:var(--brand);color:#fff}
+#selsh #selclose{color:#1c2614;border-color:#1c2614}
+#vsel.on{background:#5c9a1b;color:#fff}
+#mprint{display:none}
+@media print{body.mprinting>#mprint{display:block!important}body.mprinting #pimgwrap{display:none!important}
+  #mprint .pg{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;page-break-after:always;break-after:page;overflow:hidden}
+  #mprint .pg:last-child{page-break-after:auto;break-after:auto}#mprint img{max-width:100%;max-height:100%;display:block}}
 #vshm{position:fixed;z-index:200;background:#fff;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);padding:6px;display:flex;flex-direction:column;min-width:230px;border-top:4px solid var(--accent)}#vshm[hidden]{display:none}#vshm button{font:inherit;font-weight:700;text-align:left;background:none;border:0;color:#173a0b;padding:12px 14px;border-radius:8px;cursor:pointer;font-size:1rem}#vshm button:hover,#vshm button:focus-visible{background:#eef3e4;outline:none}</style><style>#dlall{display:none!important}.vzoom{display:none!important}.vstage.hasnav{padding-bottom:calc(38px + env(safe-area-inset-bottom,0px))!important}#vnbar{position:absolute;left:50%;bottom:calc(2px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:0;background:none;border:0;box-shadow:none;text-shadow:0 1px 4px rgba(0,0,0,.7)}#vnbar[hidden]{display:none}#vnbar .nav{display:flex!important;position:static!important;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:#fff;font-size:22px;padding:0 0 3px;transition:background .2s}#vnbar .nav:not([disabled]):hover,#vnbar .nav:not([disabled]):active{background:#ff6a06}#vnbar .nav[disabled]{opacity:.25}#vncount{color:#fff;font:700 13px Inter,Arial,sans-serif;letter-spacing:.04em;min-width:48px;text-align:center;padding:0 4px}.hm-zone{position:absolute;top:0;bottom:0;z-index:2;width:max(64px,11%);cursor:pointer;-webkit-tap-highlight-color:transparent}.hm-zone.prev{left:0}.hm-zone.next{right:0}</style><style>.chd .cnyl{height:30px;width:auto;display:block;margin-right:4px}@media (max-width:480px){.chd .cnyl{height:24px}}</style><style>@media (max-width:699px){.hm-hero h2{padding:0 44px;line-height:1.2;font-size:clamp(1.5rem,6.6vw,2.6rem);}.hm-hero h2 .hl{display:block;white-space:nowrap}}.hm-hero h2{transition:opacity .9s ease}.hm-hero:has(.sl.on[style*="home-hero57"]) h2{opacity:0}@media (min-width:700px){.hm-hero .sl[style*="home-hero61.jpg"]{background-position:50% 32%!important}}#tlwet{text-align:center;line-height:1.15;padding:0 8px}#tlwe .tlimg{width:120px;height:120px;margin:-10px 0 -6px}@media (max-width:480px){#tlwe .tlimg{width:104px;height:104px;margin:-10px 0 -6px}}@media (max-width:480px){#tlwot{font-size:min(1.05rem,3.3vw);letter-spacing:0;padding:0 6px}}#mkdlg{position:fixed;inset:0;z-index:9999;background:#00321F;display:flex;flex-direction:column}#mkdlg[hidden]{display:none}#mkdlg .mkbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:#00321F}#mkx{font:600 14px/1 system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:9px 16px;cursor:pointer}#mkx:hover{background:#F86300;border-color:#F86300}#mkct{font:600 14px/1 system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1.5px solid #F86300;border-radius:20px;padding:9px 16px;cursor:pointer;white-space:nowrap}#mkct:hover{background:#F86300}#hmdlg{z-index:10001}.agnote{margin:14px 0 6px;padding:11px 14px;background:#fff3e6;border:1px solid #ffd2ad;border-left:6px solid var(--accent);border-radius:10px;color:#3d2a12;font-weight:700;font-size:1rem;line-height:1.35}.agnote[hidden]{display:none}#mkdlg iframe{flex:1;width:100%;border:0;background:#00321F}</style>
 <style>#offt{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100000;background:#1f2a14;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 16px;font:600 .95rem/1.3 'Source Sans 3',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);max-width:90vw;text-align:center;transition:opacity .3s}#offt[hidden]{display:none}</style>
 <div id="offt" hidden role="status" aria-live="polite"></div>
