@@ -75,6 +75,10 @@ header.top{background:var(--brand);color:var(--brand-fg);margin-inline:-16px;pad
 .item.pc .selck{left:auto;right:5px}
 .item.pc.cvopen{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .cvlist.pcl{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding:10px}
+.cv.cvc{position:relative}
+.cv.cvc .selck{position:absolute;top:5px;right:5px;left:auto;z-index:2;width:22px;height:22px;box-sizing:border-box;border-radius:5px;border:2px solid #8a9a74;background:#fff;display:flex;align-items:center;justify-content:center;font:800 14px/1 Arial,sans-serif;color:#fff;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);padding:0;margin:0}
+.cv.cvc.sel{box-shadow:0 0 0 3px #5c9a1b}
+.cv.cvc.sel .selck{background:#5c9a1b;border-color:#8fc33a}
 .cvlist .cv.cvc{padding:0;border-left:0;background:#cfe6a8;border-radius:10px;overflow:hidden;align-items:stretch;gap:0}
 .cv.cvc .pth{display:block;aspect-ratio:1/1;overflow:hidden;background:#fff;border-bottom:3px solid var(--accent)}
 .cv.cvc .pth img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
@@ -599,7 +603,7 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
   function selPages(it){if(it.k==='pdf')return [it.f];if(it.k!=='img'||!it.p)return [];return it.p.slice()}
   function selState(it){var ps=selPages(it),n=0;ps.forEach(function(f){if(SEL.has(f))n++});return !ps.length?0:n===ps.length?2:n?1:0}
   function selMark(c,it){var st=selState(it);c.classList.toggle('sel',st===2);c.classList.toggle('part',st===1);var k=c.querySelector('.selck');if(k){k.textContent=st?'✓':'';k.setAttribute('aria-checked',st===2?'true':st===1?'mixed':'false')}}
-  function selMarkAll(){document.querySelectorAll('.item').forEach(function(c){if(c._it)selMark(c,c._it)})}
+  function selMarkAll(){document.querySelectorAll('.item').forEach(function(c){if(c._it)selMark(c,c._it)});document.querySelectorAll('.cv.cvc').forEach(function(b){if(!b._pf)return;var on=SEL.has(b._pf),k=b.querySelector('.selck');b.classList.toggle('sel',on);if(k){k.textContent=on?'✓':'';k.setAttribute('aria-checked',on?'true':'false')}})}
   function selName(e){return (e.it.n+(e.of>1?' ('+e.pg+')':'')).replace(/[\\/:*?"<>|]+/g,'-').trim()}
   function selAddPage(it,f,pg,of,K,crop){if(SEL.has(f))return;SEL.set(f,{it:it,f:f,pg:pg,of:of,K:K,crop:crop,pdf:it.k==='pdf'});selPrep(f)}
   function selItem(it,crop,K,c){var ps=selPages(it);if(!ps.length)return;var all=selState(it)===2;
@@ -738,10 +742,13 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
     document.querySelectorAll('.cvlist').forEach(function(x){x.remove()});document.querySelectorAll('.item.cvopen').forEach(function(x){x.classList.remove('cvopen')});
     if(open)return;c.classList.add('cvopen');var box=el('div','cvlist'+(pc?' pcl':''));
     it.pn.forEach(function(nm,i){var b=el('button','cv'+(pc?' cvc':''));b.type='button';
+      if(pc){var pf=selPages(it)[i];if(pf){var sk=el('span','selck');sk.setAttribute('role','checkbox');sk.setAttribute('tabindex','0');sk.setAttribute('aria-label',(selAf()?'Kies ':'Select ')+nm);b._pf=pf;
+        var tg=function(e){e.preventDefault();e.stopPropagation();if(SEL.has(pf))SEL.delete(pf);else{selAddPage(it,pf,i+1,it.p.length,it._key,it._crop);if(!window._selHint){window._selHint=1;toast(selAf()?'Gekies. Kies gerus nog – ook by ’n ander verskaffer of na ’n soektog. Deel, stoor of druk dan regs.':'Selected. Pick more – also at another supplier or after a search. Then share, save or print on the right.')}}selMarkAll();selUpd()};
+        sk.addEventListener('click',tg);sk.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter')tg(e)});b.appendChild(sk)}}
       if(pc&&it.p[i]){var tw=el('span','pth'),ti=new Image();ti.alt='';ti.decoding='async';tw.appendChild(ti);b.appendChild(tw);resolve(it.p[i]).then(function(u){ti.src=u})}
       b.appendChild(el('span','cvn',nm));if(it.pt&&it.pt[i])b.appendChild(el('span','cvt',it.pt[i]));
       b.addEventListener('click',function(){openViewer([it],0,i)});box.appendChild(b)});
-    var r=c;if(pc)while(r.nextElementSibling&&r.nextElementSibling.classList.contains('item')&&r.nextElementSibling.offsetTop===c.offsetTop)r=r.nextElementSibling;
+    if(pc)selMarkAll();var r=c;if(pc)while(r.nextElementSibling&&r.nextElementSibling.classList.contains('item')&&r.nextElementSibling.offsetTop===c.offsetTop)r=r.nextElementSibling;
     r.parentNode.insertBefore(box,r.nextSibling);if(pc&&box.scrollIntoView)setTimeout(function(){var bb=box.getBoundingClientRect();if(bb.bottom>innerHeight)box.scrollIntoView({block:'nearest',behavior:'smooth'})},30)}
   function fitNames(root){(root||document).querySelectorAll('.item .name').forEach(function(n){var it=n.parentNode;it.classList.remove('stack');n.style.fontSize='';if(!n.offsetParent)return;
     var f0=parseFloat(getComputedStyle(n).fontSize),f=f0,ov=function(){return n.scrollWidth>n.clientWidth+1};
