@@ -73,6 +73,14 @@ header.top{background:var(--brand);color:var(--brand-fg);margin-inline:-16px;pad
 .item.pc .pth img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .item.pc .mark,.item.pc .tag{display:none}
 .item.pc .selck{left:auto;right:5px}
+.item.pc.cvopen{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.cvlist.pcl{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding:10px}
+.cvlist .cv.cvc{padding:0;border-left:0;border-radius:10px;overflow:hidden;align-items:stretch;gap:0}
+.cv.cvc .pth{display:block;aspect-ratio:1/1;overflow:hidden;background:#fff;border-bottom:3px solid var(--accent)}
+.cv.cvc .pth img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.cv.cvc .cvn{padding:6px 8px 0;font-size:.9rem;line-height:1.2}
+.cv.cvc .cvt{padding:2px 8px 8px;font-size:.74rem;line-height:1.2}
+@media (max-width:600px){.cvlist.pcl{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px}.cv.cvc .cvn{font-size:.8rem;padding:5px 6px 0}.cv.cvc .cvt{font-size:.68rem;padding:2px 6px 6px}}
 .item.pc .pth.hyp{background-image:url(img/hy-gewasse.webp);background-repeat:no-repeat;border-bottom-color:var(--accent)}
 .item.pc.hys .name .sub{display:none}
 .item.pc.hys .name{text-align:center}
@@ -704,7 +712,7 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
     var isPdf=it.k==='pdf', isSoon=it.k==='soon', c, t=T[ui()], spg0=inSearch?(it._spg||0):0;
     if(isSoon){c=el('div','item soon')}
     else if(isPdf){c=el('a','item');c.href=it.f;c.target='_blank';c.rel='noopener'}
-    else{c=el('button','item');c.type='button';c.addEventListener('click',function(){if(brandOf(K)==='hy'&&it.p.length>1){if(!inSearch&&it.pn&&!PCARD.hy)toggleCv(c,it);else openViewer([it],0,spg0)}else{var L2=list;if(inSearch){var G=(DATA[K]||[]).filter(function(g){return g.c===crop&&g.i.indexOf(it)>=0})[0];if(G){L2=G.i.filter(function(x){return x.k==='img'});L2.forEach(function(x){x._crop=crop;x._key=K})}}openViewer(L2,Math.max(0,L2.indexOf(it)),spg0)}})}
+    else{c=el('button','item');c.type='button';c.addEventListener('click',function(){if(brandOf(K)==='hy'&&it.p.length>1){if(!inSearch&&it.pn)toggleCv(c,it);else openViewer([it],0,spg0)}else{var L2=list;if(inSearch){var G=(DATA[K]||[]).filter(function(g){return g.c===crop&&g.i.indexOf(it)>=0})[0];if(G){L2=G.i.filter(function(x){return x.k==='img'});L2.forEach(function(x){x._crop=crop;x._key=K})}}openViewer(L2,Math.max(0,L2.indexOf(it)),spg0)}})}
     if(!isSoon)selBox(c,it,crop,K);
     if(PCARD[brandOf(K)]&&!inSearch){c.classList.add('pc');var tw=el('span','pth'),hq=(it.k==='img'&&it.p&&it.p[0])?HYT.i[it.p[0]]:null;
      if(hq!=null){c.classList.add('hys');tw.classList.add('hyp');tw.style.backgroundSize=(HYT.c*100)+'% '+(HYT.r*100)+'%';tw.style.backgroundPosition=((hq%HYT.c)/(HYT.c-1)*100)+'% '+(Math.floor(hq/HYT.c)/(HYT.r-1)*100)+'%'}
@@ -726,12 +734,15 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
     var s=1.25;root.style.setProperty('--tks',s);while(over()&&s>0.7){s-=0.01;root.style.setProperty('--tks',s.toFixed(2))}}
   window.addEventListener('resize',function(){clearTimeout(window._tkT);window._tkT=setTimeout(tkAlign,150)});
   // Hygrotech: tap a crop to list its cultivars, then tap a cultivar to open its page
-  function toggleCv(c,it){var nx=c.nextElementSibling,open=nx&&nx.classList.contains('cvlist');
+  function toggleCv(c,it){var open=c.classList.contains('cvopen'),pc=c.classList.contains('pc');
     document.querySelectorAll('.cvlist').forEach(function(x){x.remove()});document.querySelectorAll('.item.cvopen').forEach(function(x){x.classList.remove('cvopen')});
-    if(open)return;c.classList.add('cvopen');var box=el('div','cvlist');
-    it.pn.forEach(function(nm,i){var b=el('button','cv');b.type='button';b.appendChild(el('span','cvn',nm));if(it.pt&&it.pt[i])b.appendChild(el('span','cvt',it.pt[i]));
+    if(open)return;c.classList.add('cvopen');var box=el('div','cvlist'+(pc?' pcl':''));
+    it.pn.forEach(function(nm,i){var b=el('button','cv'+(pc?' cvc':''));b.type='button';
+      if(pc&&it.p[i]){var tw=el('span','pth'),ti=new Image();ti.alt='';ti.decoding='async';tw.appendChild(ti);b.appendChild(tw);resolve(it.p[i]).then(function(u){ti.src=u})}
+      b.appendChild(el('span','cvn',nm));if(it.pt&&it.pt[i])b.appendChild(el('span','cvt',it.pt[i]));
       b.addEventListener('click',function(){openViewer([it],0,i)});box.appendChild(b)});
-    c.parentNode.insertBefore(box,c.nextSibling)}
+    var r=c;if(pc)while(r.nextElementSibling&&r.nextElementSibling.classList.contains('item')&&r.nextElementSibling.offsetTop===c.offsetTop)r=r.nextElementSibling;
+    r.parentNode.insertBefore(box,r.nextSibling);if(pc&&box.scrollIntoView)setTimeout(function(){var bb=box.getBoundingClientRect();if(bb.bottom>innerHeight)box.scrollIntoView({block:'nearest',behavior:'smooth'})},30)}
   function fitNames(root){(root||document).querySelectorAll('.item .name').forEach(function(n){var it=n.parentNode;it.classList.remove('stack');n.style.fontSize='';if(!n.offsetParent)return;
     var f0=parseFloat(getComputedStyle(n).fontSize),f=f0,ov=function(){return n.scrollWidth>n.clientWidth+1};
     while(ov()&&f>f0*0.86){f-=0.5;n.style.fontSize=f+'px'}
