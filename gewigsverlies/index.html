@@ -2,43 +2,46 @@
 <html lang="af"><head><meta charset="utf-8">
 <title>Saam ligter</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="'n Afrikaanse gewigsverlies-app vir 'n klein vriendegroep. Elke lid het sy eie afdeling met profielfoto, massa, BMI, liggaamsmate, 'n grafiek, voor- en na-fotos en notas, en kies self wat die ander sien. Daar is ook 'n groepsgesprek met fotos en 'n ranglys volgens persentasie. Donkerblou skaal-ontwerp met groot knoppies. Weight loss tracker, group challenge, chat.">
+<meta name="claude:search" content="'n Afrikaanse gewigsverlies-app vir 'n klein vriendegroep. Elke lid het sy eie afdeling met profielfoto, massa, BMI, liggaamsmate, 'n grafiek, voor- en na-fotos en notas, en kies self wat die ander sien. Daar is ook 'n groepsgesprek met fotos 'n weeklikse weegvraag, 'n eie doelwit met voorspelling en 'n ranglys volgens persentasie. Kleurvolle skaal-ontwerp met skuins strepe in blou, geel, swart, groen en rooi, met groot knoppies. Weight loss tracker, group challenge, chat.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="saam-bou" content="1798367959-e795-b2">
+<meta name="saam-bou" content="1798373104-ed42">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#12324f">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 @font-face{font-family:Rubik;src:url(rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
-:root{color-scheme:light;--geel:#12324f;--opgeel:#fff;--goud:#c2922a;--bg:#fff;--vlak:#f3f3f1;--ink:#15212c;--sag:#56616b;--lyn:#d9dcdd;--rooi:#c62a22;--knop:#12324f;--opknop:#fff;--skaf:#98a0a6;--skan:#12324f}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--geel:#163a5a;--goud:#d8ac48;--bg:#10161c;--vlak:#1d262e;--ink:#eef1f3;--sag:#aab4bc;--lyn:#36424c;--rooi:#ff7468;--knop:#eef1f3;--opknop:#12212f;--skaf:#56626c;--skan:#c2922a}}
-:root[data-theme=dark]{color-scheme:dark;--geel:#163a5a;--goud:#d8ac48;--bg:#10161c;--vlak:#1d262e;--ink:#eef1f3;--sag:#aab4bc;--lyn:#36424c;--rooi:#ff7468;--knop:#eef1f3;--opknop:#12212f;--skaf:#56626c;--skan:#c2922a}
+:root{color-scheme:light;--geel:#0076b8;--opgeel:#fff;--blou:#0081c8;--goud:#fcb131;--swart:#000;--groen:#00a651;--koraal:#ee334e;--bg:#fff;--vlak:#f4f4f4;--ink:#111;--sag:#595959;--lyn:#dcdcdc;--rooi:#d3203c;--knop:#111;--opknop:#fff;--skaf:#969696;--skan:#00813f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141414;--vlak:#252525;--ink:#f3f3f3;--sag:#b5b5b5;--lyn:#404040;--rooi:#ff6b7f;--knop:#f0f0f0;--opknop:#111;--skaf:#666;--skan:#00a651}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141414;--vlak:#252525;--ink:#f3f3f3;--sag:#b5b5b5;--lyn:#404040;--rooi:#ff6b7f;--knop:#f0f0f0;--opknop:#111;--skaf:#666;--skan:#00a651}
+/* elke afdeling sy eie kleur */
+body[data-t=vriende]{--geel:#fcb131;--opgeel:#111}body[data-t=gesels]{--geel:#00813f}body[data-t=rang]{--geel:#d3203c}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%;-webkit-text-size-adjust:100%}button,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 h1,h2,p{margin:0}h1{font-size:34px;line-height:1.05;font-weight:700}h2{font-size:23px;line-height:1.2;font-weight:650}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:52px;border:0;border-radius:14px;padding:10px 18px;background:var(--vlak);font-weight:600;cursor:pointer}
-button.hoof{background:var(--knop);color:var(--opknop)}button.plat{background:none;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
+button.hoof{background:var(--geel);color:var(--opgeel)}button.plat{background:none;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
 button:disabled{opacity:.55}
 :focus-visible{outline:3px solid var(--rooi);outline-offset:2px}
 .vol{width:100%}.sag{color:var(--sag)}.klein{font-size:15px}
 .av{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--knop);color:var(--opknop);font-weight:700;font-size:22px}
 main{flex:1;overflow-y:auto;overflow-x:hidden}
 .kol{max-width:680px;margin:auto;padding:0 18px}
-.geel{background:var(--geel);color:var(--opgeel);padding:18px 0}
-.geel .av{background:#fff;color:#12324f}.geel :focus-visible{outline-color:#fff}
-#merk{display:flex;align-items:center;gap:10px;background:var(--geel);color:#fff;padding:8px 16px;font-weight:650;border-bottom:1px solid #ffffff2e}#merk img{width:38px;height:38px;border-radius:9px;display:block}
+.geel{background:var(--geel);color:var(--opgeel);padding:18px 0;position:relative}
+.strepe,.geel:not(#wag)::after{background:repeating-linear-gradient(115deg,var(--blou) 0 18px,#fff 18px 22px,var(--goud) 22px 40px,#fff 40px 44px,var(--swart) 44px 62px,#fff 62px 66px,var(--groen) 66px 84px,#fff 84px 88px,var(--koraal) 88px 106px,#fff 106px 110px)}.geel:not(#wag){padding-bottom:32px}.geel:not(#wag)::after{content:"";position:absolute;inset:auto 0 0;height:14px}
+.geel .av{background:#fff;color:#111}.geel :focus-visible{outline-color:currentColor}
+#merk{display:flex;align-items:center;gap:10px;background:#000;color:#fff;padding:8px 16px;font-weight:650;padding-right:0}#merk button{min-height:38px;padding:4px 13px;margin:-2px 0;background:#ffffff2e;border-radius:10px;font-size:15px}#merk .strepe{flex:1;align-self:stretch;margin:-8px 0 -8px 8px;clip-path:polygon(24px 0,100% 0,100% 100%,0 100%)}#merk img{width:38px;height:38px;border-radius:9px;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<header id="merk"><img src="ikoon.jpg" alt="">Saam ligter<button id="installeer" hidden style="margin-left:auto;min-height:40px;padding:6px 14px;background:#fff;color:#12324f">Installeer</button></header>
+<header id="merk"><img src="ikoon.jpg" alt="">Saam ligter<button id="installeer" hidden>Installeer</button><button id="bHulp" hidden>Hulp</button><span class="strepe" aria-hidden="true"></span></header>
 <main id="main">
 <section id="wag" class="geel" style="min-height:100%;display:grid;place-items:center;text-align:center"><div class="kol"><img src="medaljes.jpg" alt="Goue, silwer en brons medalje" style="width:min(260px,70vw);border-radius:28px;display:block;margin:0 auto 22px"><h1>Saam ligter</h1><p id="wagTeks" style="margin-top:12px">Laai tans…</p></div></section>
 
 <style>
-#kop{display:flex;align-items:center;gap:12px}#kop small{display:block;font-size:16px;font-weight:400;margin-top:3px}#kop h1{flex:1;font-size:28px;overflow-wrap:anywhere}#kop button,#terug{background:#ffffff26;color:inherit}
+#kop{display:flex;align-items:center;gap:12px}#kop small{display:block;font-size:16px;font-weight:400;margin-top:3px}#kop h1{flex:1;font-size:28px;overflow-wrap:anywhere}#kop button,#terug{background:#ffffff3d;color:inherit}
 #terug{margin-bottom:12px}
 #skaal{display:block;width:100%;max-width:440px;margin:6px auto 0}
 #skaal text{font-family:inherit}
@@ -49,8 +52,12 @@ main{flex:1;overflow-y:auto;overflow-x:hidden}
 .grf{display:block;width:100%;height:230px;touch-action:pan-y}.grf text{font-size:13px;fill:var(--sag);font-family:inherit}
 .ry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--lyn);padding:12px 2px;font-weight:400}
 .ry b{flex:1}.ry i{font-style:normal;color:var(--sag);font-size:15px}
-.mt{display:grid;grid-template-columns:minmax(0,1fr) auto 84px;gap:12px;align-items:center;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--lyn);padding:12px 8px;font-weight:400}
-.mt[aria-pressed=true]{background:var(--vlak);box-shadow:inset 0 -3px var(--goud)}.mt em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}h3{margin:20px 0 6px;font-size:18px}
+#mateRooster{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt{display:block;text-align:left;font-weight:400;padding:12px;border-radius:14px;border:3px solid #0000}.mt[aria-pressed=true]{border-color:var(--blou)}
+.mt b{display:block;font-size:23px;line-height:1.2;white-space:nowrap}.mt span{display:block;font-size:15px}.mt svg{display:block;width:100%;height:40px;margin:8px 0 4px;overflow:visible}.mt em{font-style:normal;font-size:14px;color:var(--sag)}
+.dg{font-size:31px;font-weight:700;line-height:1.1}#doel .balk{height:18px;border-radius:9px;margin:14px 0 6px}#doel .balk i{border-radius:9px;background:var(--groen)}.ends{display:flex;justify-content:space-between;font-size:15px;color:var(--sag);gap:8px}#doel p{margin-top:10px}
+.twee{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 4px}.twee [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+h3{margin:20px 0 6px;font-size:18px}
 .maat{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .paar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .paar figure{margin:0}.paar .raam{aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--vlak);display:grid;place-items:center;text-align:center;padding:0;width:100%;color:var(--sag);font-weight:400}
@@ -69,9 +76,11 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
   <div id="kop"></div>
   <svg id="skaal" viewBox="0 0 360 218" role="img" aria-label="Skaal"></svg>
   <div id="syfers" class="syfers"></div>
-  <button id="bMassa" class="hoof vol" style="margin-top:16px;background:#fff;color:#12324f">Voeg massa by</button>
+  <button id="bMassa" class="hoof vol" style="margin-top:16px;background:#fff;color:#111">Voeg massa by</button>
  </div></div>
  <div class="kol">
+  <div id="weekVraag" class="let" style="margin-top:20px" hidden><h2>Dis tyd vir jou weeklikse weeg</h2><p style="margin-bottom:10px">Vul jou massa en mate op een plek in.</p><button id="bWeek" class="hoof vol">Vul nou in</button></div>
+  <div class="blok" id="blokDoel" hidden><h2>My doelwit</h2><div id="doel"></div></div>
   <div class="blok" id="blokMassa"><h2>Massa oor tyd</h2><p id="beginLyn" style="margin:-6px 0 12px"></p><svg id="graf" class="grf" role="img" aria-label="Grafiek van massa oor tyd"></svg><p id="grafLees" class="sag klein" aria-live="polite"></p><div id="let"></div><div id="massaLys"></div></div>
   <div class="blok"><h2>Liggaamsmate</h2><button id="bMate" class="hoof vol" style="margin-bottom:10px">Voeg mate by</button><div id="mate"></div>
    <div id="mateGraf" hidden><h3 id="mgT"></h3><svg id="graf2" class="grf" role="img" aria-label="Grafiek van mate oor tyd"></svg><p id="graf2Lees" class="sag klein" aria-live="polite"></p></div><div id="mateLys"></div></div>
@@ -84,13 +93,14 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 <style>
 .kaart{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;margin-top:12px;min-height:84px}
 .kaart div{flex:1}.kaart b{display:block;font-size:20px;line-height:1.2;overflow-wrap:anywhere}.kaart span:not(.av){font-weight:400;color:var(--sag);font-size:16px}
+a.kal{display:grid;place-items:center;text-align:center;min-height:52px;padding:10px 18px;border-radius:14px;background:var(--geel);color:var(--opgeel);font-weight:600;text-decoration:none;margin-top:12px}
 .leeg{border:2px dashed var(--lyn);border-radius:14px;padding:16px;margin-top:12px;color:var(--sag)}
 .wen{padding:14px 0;border-bottom:1px solid var(--lyn);display:grid;grid-template-columns:40px 56px minmax(0,1fr) auto;gap:12px;align-items:center}
 .wen>strong{font-size:21px;font-weight:750;width:40px;height:40px;border-radius:50%;display:grid;place-items:center}.p1{background:#d9a92f;color:#201600}.p2{background:#b9bec3;color:#15191c}.p3{background:#bd7748;color:#1c0d03}.wen b{overflow-wrap:anywhere;line-height:1.2;display:block}.wen em{font-style:normal;font-weight:700;font-size:21px;white-space:nowrap}
-.balk{height:12px;border-radius:6px;background:var(--vlak);margin-top:7px;overflow:hidden}.balk i{display:block;height:100%;border-radius:6px;background:var(--goud)}
+.balk{height:12px;border-radius:6px;background:var(--vlak);margin-top:7px;overflow:hidden}.balk i{display:block;height:100%;border-radius:6px;background:var(--blou)}.wen:nth-child(2) i{background:var(--goud)}.wen:nth-child(3) i{background:var(--groen)}.wen:nth-child(4) i{background:var(--koraal)}
 </style>
-<section id="vriende" hidden><div class="geel"><div class="kol"><h1>Vriende</h1><p class="plaaslik" hidden style="margin-top:8px;font-size:15px">Hierdie weergawe stoor alles net op jou eie foon. Vriende se data wys hier nie.</p></div></div><div class="kol" id="vLys" style="padding-bottom:28px"></div></section>
-<section id="rang" hidden><div class="geel"><div class="kol"><h1>Ranglys</h1><p style="margin-top:6px">Wie het die meeste persent van sy beginmassa verloor?</p></div></div><div class="kol" id="rLys" style="padding-bottom:28px"></div></section>
+<section id="vriende" hidden><div class="geel"><div class="kol"><h1>Vriende</h1><p class="plaaslik" hidden style="margin-top:8px;font-size:15px">Hierdie weergawe stoor alles net op jou eie foon. Vriende se data wys hier nie.</p></div></div><div class="kol" id="vLys"></div><div class="kol" style="padding-bottom:28px"><div class="let" style="margin-top:20px"><h2>Vrydag se herinnering</h2><p>“Hoe was julle week?” elke Vrydag om 15:00. Sit dit in jou eie Google Kalender, dan laat weet jou foon jou.</p><a class="kal" id="kal" target="_blank" rel="noopener">Sit in my kalender</a></div></div></section>
+<section id="rang" hidden><div class="geel"><div class="kol"><h1>Ranglys</h1><p id="rTeks" style="margin-top:6px"></p></div></div><div class="kol twee" id="rKies"><button data-r="persent">Gewig verloor</button><button data-r="doelPers">Doelwit bereik</button></div><div class="kol" id="rLys" style="padding-bottom:28px"></div></section>
 
 <style>
 #gesels{min-height:100%;display:flex;flex-direction:column}#gLys{flex:1;width:100%;padding-top:14px;padding-bottom:14px}
@@ -129,6 +139,7 @@ dialog label.v{display:block;font-weight:600;margin-bottom:14px}dialog label.v>i
 .sk input{-webkit-appearance:none;appearance:none;flex:none;width:58px;height:34px;border-radius:17px;background:var(--skaf);position:relative;margin:0;transition:.15s}.sk input::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:4px;left:4px;transition:.15s}.sk input:checked{background:var(--skan)}.sk input:checked::after{left:28px}
 .tipes{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0 0 14px}.tipes label{position:relative;display:grid;place-items:center;min-height:52px;background:var(--vlak);border-radius:12px;cursor:pointer}.tipes input{position:absolute;opacity:0}.tipes label:has(:checked){background:var(--geel);color:var(--opgeel);font-weight:700}.tipes label:has(:focus-visible){outline:3px solid var(--rooi)}
 #pFoto{display:flex;gap:14px;align-items:center;margin-bottom:14px}#pFoto .av{width:76px;height:76px}
+#tPrent{display:block;width:100%;height:120px;border-radius:14px;background:var(--geel);color:var(--opgeel);padding:22px;margin-bottom:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #fvBeeld,#kykBeeld{display:block;max-width:100%;max-height:60vh;margin:0 auto 14px;border-radius:14px}
 #rooster{position:fixed;inset:14px 16px auto;margin:0 auto;width:fit-content;max-width:440px;z-index:9;background:var(--knop);color:var(--opknop);padding:14px 18px;border-radius:14px;text-align:center;border:0}
 </style>
@@ -142,11 +153,15 @@ dialog label.v{display:block;font-weight:600;margin-bottom:14px}dialog label.v>i
 <label class="sk"><span>My liggaamsmate</span><input type="checkbox" id="dl_mate"></label>
 <label class="sk"><span>My voor- en na-fotos</span><input type="checkbox" id="dl_fotos"></label>
 <label class="sk"><span>My notas</span><input type="checkbox" id="dl_notas"></label>
-<label class="sk"><span>My plek op die ranglys<small>Wys jou persent. Saam met jou beginmassa kan vriende dan jou nuwe massa uitwerk.</small></span><input type="checkbox" id="dl_rang"></label>
+<label class="sk"><span>My plek op die ranglys<small>Wys watter persent jy verloor het en hoe ver jy na jou doelwit is. Saam met jou beginmassa kan vriende dan jou nuwe massa uitwerk.</small></span><input type="checkbox" id="dl_rang"></label>
 <p class="sag klein">Jy kan dit enige tyd verander. Jou naam, profielfoto, ouderdom, lengte, beginmassa en begin-BMI is altyd vir die groep sigbaar. Jou geboortedatum self bly privaat.</p>
 <p class="fout" role="alert"></p><div class="onder"><button class="hoof" value="ok">Stoor</button><button type="button" class="plat toe">Kanselleer</button></div></form></dialog>
 <dialog id="dMassa"><form method="dialog"><h2>Jou massa</h2><label class="v">Massa in kg<input id="mKg" type="text" inputmode="decimal" autocomplete="off" placeholder="bv. 92,4"></label><label class="v">Datum<input id="mDatum" type="date"></label><p class="fout" role="alert"></p><div class="onder"><button class="hoof" value="ok">Stoor</button><button type="button" class="vee">Vee uit</button><button type="button" class="plat toe">Kanselleer</button></div></form></dialog>
 <dialog id="dMate"><form method="dialog"><h2>Jou mate in cm</h2><p class="sag klein" style="margin-bottom:12px">Vul net in wat jy gemeet het. Meet elke keer op dieselfde plek. Meet jou middel tussen jou onderste rib en heupbeen, nadat jy uitgeasem het.</p><div class="maat" id="maVelde"></div><label class="v">Datum<input id="maDatum" type="date"></label><p class="fout" role="alert"></p><div class="onder"><button class="hoof" value="ok">Stoor</button><button type="button" class="vee">Vee uit</button><button type="button" class="plat toe">Kanselleer</button></div></form></dialog>
+<dialog id="dToer"><svg id="tPrent" viewBox="0 0 24 24" aria-hidden="true"></svg><h2 id="tTitel"></h2><p id="tTeks" style="min-height:8.5em"></p><p id="tNr" class="sag klein" style="text-align:center"></p><div class="onder"><button type="button" class="hoof" id="tVolg"></button><button type="button" class="plat toe">Slaan oor</button></div></dialog>
+<dialog id="dDoel"><form method="dialog"><h2>Wat is jou doelwit?</h2><fieldset class="tipes" id="dTipes" style="grid-template-columns:1fr"></fieldset><label class="v">My mikpunt in kg<input id="dKg" type="text" inputmode="decimal" autocomplete="off" placeholder="bv. 90"></label><p id="dWenk" class="sag klein" style="margin:-6px 0 14px"></p><label class="v">Teen watter datum?<input id="dDat" type="date"></label><p class="sag klein">Die app wys nie jou mikpunt vir jou vriende nie. Is jy op die ranglys, sien hulle net hoeveel persent van die pad jy klaar is.</p><p class="fout" role="alert"></p><div class="onder"><button class="hoof" value="ok">Stoor doelwit</button><button type="button" class="vee">Verwyder doelwit</button><button type="button" class="plat toe">Later</button></div></form></dialog>
+<dialog id="dWeek"><form method="dialog"><h2>Hoe lyk dit hierdie week?</h2><p class="sag klein" style="margin-bottom:12px">Vul in wat jy het. Jy kan die res leeg los.</p><label class="v">Huidige massa in kg<input id="wKg" type="text" inputmode="decimal" autocomplete="off" style="font-size:30px;font-weight:700;min-height:66px"></label><p style="font-weight:600;margin-bottom:8px">Huidige mate in cm</p><div class="maat" id="wVelde"></div><label class="v">Hoe was jou week?<textarea id="wTeks" rows="3" maxlength="2000"></textarea></label><label class="sk"><span>Stuur my antwoord na die groep<small>Net wat jy oor jou week skryf, nie jou syfers nie</small></span><input type="checkbox" id="wGroep"></label><p class="fout" role="alert"></p><div class="onder"><button class="hoof" value="ok">Stoor</button><button type="button" class="plat toe">Later</button></div></form></dialog>
+<dialog id="dKlaar"><h2 id="kTitel"></h2><p id="kTeks"></p><div class="onder" style="margin-top:18px"><button type="button" class="hoof" id="kGraf">Wys my grafieke</button><button type="button" class="plat toe">Maak toe</button></div></dialog>
 <dialog id="dNota"><form method="dialog"><h2>Nota</h2><fieldset class="tipes" id="nTipes"></fieldset><label class="v">Wat wil jy onthou?<textarea id="nTeks" rows="4" maxlength="3000"></textarea></label><label class="v">Datum<input id="nDatum" type="date"></label><p class="fout" role="alert"></p><div class="onder"><button class="hoof" value="ok">Stoor</button><button type="button" class="vee">Vee uit</button><button type="button" class="plat toe">Kanselleer</button></div></form></dialog>
 <dialog id="dFoto"><form method="dialog"><h2 id="fvTitel">Foto</h2><img id="fvBeeld" alt="Gekose foto"><label class="v">Datum van die foto<input id="fDatum" type="date"></label><p id="fWie" class="sag klein"></p><p class="fout" role="alert"></p><div class="onder"><button class="hoof" value="ok">Stoor foto</button><button type="button" class="plat toe">Kanselleer</button></div></form></dialog>
 <dialog id="dKyk"><img id="kykBeeld" alt=""><p id="kykTeks" style="text-align:center;font-weight:600;margin-bottom:10px"></p><div class="onder"><button type="button" class="hoof toe">Maak toe</button><button type="button" id="kykVee">Vee foto uit</button></div></dialog>

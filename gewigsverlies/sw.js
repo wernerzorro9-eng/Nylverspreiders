@@ -1,5 +1,5 @@
 // Saam ligter – service worker. Kyk altyd eers op die net vir die nuutste weergawe; sonder sein wys dit die laaste gestoorde een.
-const BOU = '1798367959-e795-b2';
+const BOU = '1798373104-ed42';
 const KAS = 'saam-ligter-' + BOU;
 const KERN = ['./', 'index.html', 'app.js', 'firebase-config.js', 'wolk.js', 'plaaslik.js', 'pwa.js', 'manifest.json', 'ikoon.jpg', 'medaljes.jpg', 'rubik.woff2', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {

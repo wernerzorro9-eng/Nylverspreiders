@@ -34,8 +34,8 @@
  function wys(teks, knop, opdrag, tweede) {
   if (!skerm) {
    skerm = document.createElement('div');
-   skerm.style.cssText = 'position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;background:#12324f;color:#fff;padding:24px;font:17px/1.5 Rubik,system-ui,sans-serif';
-   skerm.innerHTML = '<div style="max-width:420px"><img src="medaljes.jpg" alt="" style="width:min(220px,60vw);border-radius:24px;display:block;margin:0 auto 18px"><h1 style="font-size:32px;margin:0 0 10px">Saam ligter</h1><p id="wTeks" style="margin:0 0 18px"></p><button id="wKnop" style="min-height:56px;width:100%;border:0;border-radius:14px;background:#fff;color:#12324f;font:inherit;font-weight:700"></button><button id="wTwee" style="margin-top:10px;min-height:48px;width:100%;border:0;background:none;color:#fff;text-decoration:underline;font:inherit"></button></div>';
+   skerm.style.cssText = 'position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;background:#0076b8;color:#fff;padding:24px;font:17px/1.5 Rubik,system-ui,sans-serif';
+   skerm.innerHTML = '<div style="max-width:420px"><img src="medaljes.jpg" alt="" style="width:min(220px,60vw);border-radius:24px;display:block;margin:0 auto 18px"><h1 style="font-size:32px;margin:0 0 10px">Saam ligter</h1><p id="wTeks" style="margin:0 0 18px"></p><button id="wKnop" style="min-height:56px;width:100%;border:0;border-radius:14px;background:#fff;color:#111;font:inherit;font-weight:700"></button><button id="wTwee" style="margin-top:10px;min-height:48px;width:100%;border:0;background:none;color:#fff;text-decoration:underline;font:inherit"></button></div>';
    document.body.appendChild(skerm);
   }
   skerm.hidden = false;
