@@ -72,6 +72,6 @@
   });
  })().catch(e => { wys('Die app kan nie nou oopmaak nie. Kyk of jy internet het en maak dit weer oop.'); throw e; });
  const db = { collection: p => colRef(fs.collection(p)), doc: p => docRef(fs.doc(p)) };
- window.claude = { use: async n => { const u = await gereed; if (n === 'db') return db; if (n === 'user') return { id: async () => u.uid, canEdit: async () => true }; return null; } };
+ window.claude = { use: async n => { const u = await gereed; if (n === 'db') return db; if (n === 'user') return { id: async () => u.uid, canEdit: async () => true, isOwner: async () => !!window.SAAM_EIENAAR && String(u.email || '').toLowerCase() === String(window.SAAM_EIENAAR).toLowerCase() }; return null; } };
  window.saamTekenUit = () => auth && auth.signOut().then(() => location.reload());
 })();

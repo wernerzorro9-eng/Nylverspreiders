@@ -5,6 +5,7 @@ const twee=n=>String(n).padStart(2,'0'), isoDag=d=>d.getFullYear()+'-'+twee(d.ge
 const dagMs=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c).getTime()};
 const mooi=s=>{const[a,b,c]=String(s).split('-').map(Number);return c+' '+(MND[b-1]||'')+' '+a};
 const nr=(n,d=1)=>Number(n).toFixed(d).replace('.',',');
+const km=n=>{const x=Math.round(n*100);return nr(x/100,x%10?2:1)}; // massa: 94,3 of 91,45
 const leesNr=s=>{const t=String(s).trim().replace(',','.');return /^\d+(\.\d+)?$/.test(t)?Number(t):NaN};
 const beeld=s=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s||'')?s:'';
 const avatar=l=>beeld(l?.foto)?`<img class="av" src="${l.foto}" alt="">`:`<span class="av" aria-hidden="true">${esc((l?.naam||'?').trim()[0].toUpperCase())}</span>`;
@@ -12,7 +13,7 @@ const avatar=l=>beeld(l?.foto)?`<img class="av" src="${l.foto}" alt="">`:`<span 
 const oud=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number),n=new Date();return n.getFullYear()-y-(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d)?1:0)};
 let wysMate=false,maat='middel';
 let db,ek,tab='ek',kyk=null,besig=false,gLim=60,gWag=null,wysAlles=false,keuse={},oop={},laasteGrootte=0;
-const lede=new Map(), priv={lengte:null,gebore:null,doel:null,toer:false,rou:{},klaar:false}, eie={}, vd={}, subs={}, chat={}, gFotos=new Map();
+const wagLys=new Map(), lede=new Map(), priv={lengte:null,gebore:null,doel:null,toer:false,rou:{},klaar:false}, eie={}, vd={}, subs={}, chat={}, gFotos=new Map();
 for(const s of SOORTE)eie[s]={p:[],g:[],pk:false,gk:false};
 
 // ---------- stoor ----------
@@ -49,10 +50,10 @@ function tekenDoel(){
  const e=wie()===ek;$('blokDoel').hidden=!e;if(!e)return;const a=lys(ek,'massa'),d=priv.doel;
  if(!d){$('doel').innerHTML=`<p style="margin:0 0 12px">Stel ’n mikpunt. Die app wys dan hoe ver jy is en wanneer jy dit kan haal.</p><button class="hoof vol" id="bDoel">Stel my doelwit</button>`;$('bDoel').onclick=()=>doelD();return}
  const v=vord(a),p=voorspel(a);let h='';
- if(!v)h=`<p class="dg">${nr(d.kg)} kg</p><p>Voeg jou massa by om jou vordering te sien.</p>`;
- else if(v.oor<.05)h=`<p class="dg">Doelwit bereik!</p><div class="balk"><i style="width:100%"></i></div><p>Jy het ${nr(d.kg)} kg gehaal. Hou dit so, of stel ’n nuwe doelwit.</p>`;
+ if(!v)h=`<p class="dg">${km(d.kg)} kg</p><p>Voeg jou massa by om jou vordering te sien.</p>`;
+ else if(v.oor<.05)h=`<p class="dg">Doelwit bereik!</p><div class="balk"><i style="width:100%"></i></div><p>Jy het ${km(d.kg)} kg gehaal. Hou dit so, of stel ’n nuwe doelwit.</p>`;
  else{
-  h=`<p class="dg">Nog ${nr(v.oor)} kg ${v.s>0?'om op te tel':'oor'}</p><div class="balk"><i style="width:${Math.max(2,v.pers)}%"></i></div><div class="ends"><span>Begin ${nr(v.van)}</span><b style="color:var(--ink)">${v.pers} %</b><span>Doel ${nr(d.kg)}</span></div>`;
+  h=`<p class="dg">Nog ${km(v.oor)} kg ${v.s>0?'om op te tel':'oor'}</p><div class="balk"><i style="width:${Math.max(2,v.pers)}%"></i></div><div class="ends"><span>Begin ${km(v.van)}</span><b style="color:var(--ink)">${v.pers} %</b><span>Doel ${km(d.kg)}</span></div>`;
   h+=p.kort?'<p>Weeg nog ’n keer, minstens ’n week ná die eerste keer. Dan wys die app wanneer jy jou doelwit kan haal.</p>'
    :p.nie?`<p>Jou massa beweeg nou nie na jou doelwit toe nie, so daar is nog geen datum nie. Begin met een klein verandering hierdie week.</p>`
    :p.oud||p.verby?'<p>Jou laaste massa is te oud vir ’n goeie skatting. Weeg weer om ’n nuwe datum te kry.</p>'
@@ -65,7 +66,7 @@ function tekenDoel(){
 }
 function boodskap(a){ // wat die laaste weeg vir jou doelwit beteken
  if(a.length<2)return{k:'Goeie begin!',t:'Jou eerste massa is gestoor. Weeg volgende week weer, dan begin jou grafiek.'};
- const d=Math.round((a[a.length-1].kg-a[a.length-2].kg)*10)/10,op=priv.doel?.rig==='op',s=nr(Math.abs(d))+' kg',b=bmiVan(a[a.length-1].kg,priv.lengte),v=vord(a);
+ const d=Math.round((a[a.length-1].kg-a[a.length-2].kg)*100)/100,op=priv.doel?.rig==='op',s=km(Math.abs(d))+' kg',b=bmiVan(a[a.length-1].kg,priv.lengte),v=vord(a);
  if(b&&b<18.5&&!op)return{k:'Gestoor',t:'Jou BMI is onder die gesonde reeks. Moenie verder probeer afneem nie, en praat met ’n dokter.'};
  if(!op&&vinnig(a))return{k:'Gestoor',t:'Jy verloor meer as 1,5 kg per week. Stadiger is gewoonlik veiliger. Praat gerus met ’n dokter of dieetkundige.'};
  if(v&&v.oor<.05)return{k:'Doelwit bereik!',t:'Jy het jou mikpunt gehaal. Vertel die groep, en besluit rustig wat volgende kom.'};
@@ -111,8 +112,8 @@ function wys(t,u=null){
 }
 function teken(s){
  if(!my()||!$('wag').hidden)return;
- tekenWeek();if(!$('persoon').hidden){if(!s){tekenKop()}if(!s||s==='massa'){tekenDoel();tekenMassa()}if(!s||s==='mate')tekenMate();if(!s||s==='fotos')tekenFotos();if(!s||s==='notas')tekenNotas()}
- if(!$('vriende').hidden)tekenVriende();if(!$('rang').hidden)tekenRang();if(!s)tekenChat();
+ tekenWeek();tekenKeur();if(!$('persoon').hidden){if(!s){tekenKop()}if(!s||s==='massa'){tekenDoel();tekenMassa()}if(!s||s==='mate')tekenMate();if(!s||s==='fotos')tekenFotos();if(!s||s==='notas')tekenNotas()}
+ if(!$('vriende').hidden){tekenStuur();tekenVriende()}if(!$('rang').hidden)tekenRang();if(!s)tekenChat();
 }
 function tekenKop(){
  const u=wie(),l=lede.get(u),e=u===ek;if(!l)return wys('vriende');
@@ -125,16 +126,16 @@ function skaal(s,privaat,net){
  const stap=hi-lo>50?2:1,by=hi-lo>40?10:5;let h=`<path d="M${pol(182,-90)}A182 182 0 0 1 ${pol(182,90)}V212H-2z" fill="#0000"/><path d="M${pol(178,-88)}A178 178 0 0 1 ${pol(178,88)}L${pol(98,88)}A98 98 0 0 0 ${pol(98,-88)}Z" fill="#fff"/><path d="M${pol(178,-88)}A178 178 0 0 1 ${pol(178,88)}" fill="none" stroke="#111" stroke-width="4"/>`;
  for(let k=lo;k<=hi;k+=stap){const gr=k%by===0,a=pol(172,g(k)),b=pol(gr?150:161,g(k));h+=`<path d="M${a}L${b}" stroke="#111" stroke-width="${gr?3:1.5}"/>`;if(gr){const t=pol(136,g(k));h+=`<text x="${t[0]}" y="${+t[1]+5}" text-anchor="middle" font-size="15" font-weight="600" fill="#111">${k}</text>`}}
  if(s){if(Math.abs(s.begin-s.nou)>.05){const p=pol(189,g(s.begin)),a=pol(172,g(s.begin)),b=pol(148,g(s.begin));h+=`<path d="M${a}L${b}" stroke="#111" stroke-width="2" stroke-dasharray="3 4"/>`}
-  h+=`<path d="M${pol(174,g(s.nou))}L${pol(92,g(s.nou)-3.500)}L${pol(92,g(s.nou)+3.500)}Z" fill="#d3203c"/><text x="180" y="178" text-anchor="middle" fill="currentColor" font-size="50" font-weight="700">${nr(s.nou)}</text><text x="180" y="204" text-anchor="middle" fill="currentColor" font-size="16">${net?'kg aan die begin':'kg, begin '+nr(s.begin)}</text>`}
+  h+=`<path d="M${pol(174,g(s.nou))}L${pol(92,g(s.nou)-3.500)}L${pol(92,g(s.nou)+3.500)}Z" fill="#d3203c"/><text x="180" y="178" text-anchor="middle" fill="currentColor" font-size="50" font-weight="700">${km(s.nou)}</text><text x="180" y="204" text-anchor="middle" fill="currentColor" font-size="16">${net?'kg aan die begin':'kg, begin '+km(s.begin)}</text>`}
  else h+=`<text x="180" y="170" text-anchor="middle" fill="currentColor" font-size="20" font-weight="600">${privaat?'Massa is':'Nog geen'}</text><text x="180" y="195" text-anchor="middle" fill="currentColor" font-size="20" font-weight="600">${privaat?'privaat':'massa nie'}</text>`;
- $('skaal').innerHTML=h;$('skaal').setAttribute('aria-label',s?`Skaal wys ${nr(s.nou)} kg`:'Skaal sonder lesing');
+ $('skaal').innerHTML=h;$('skaal').setAttribute('aria-label',s?`Skaal wys ${km(s.nou)} kg`:'Skaal sonder lesing');
 }
 function tekenMassa(){
  const u=wie(),e=u===ek,l=lede.get(u);if(!l)return;const pr=!e&&!l.deel?.massa,a=pr?[]:lys(u,'massa'),s=som(a),cm=e?priv.lengte:l.lengte;
  const bg=pr?l.begin:beginVan(a,cm),bb=bg&&bmiVan(bg.kg,bg.lengte);
  skaal(pr&&bg?{begin:bg.kg,nou:bg.kg}:s,pr,pr);const bmi=s?bmiVan(s.nou,cm):null,jonk=l.ouderdom!=null&&l.ouderdom<18,kat=bmi==null||jonk?'':bmi<18.5?'onder gesond':bmi<25?'gesond':bmi<30?'effens hoog':'hoog';
- $('syfers').hidden=pr&&!bg;$('syfers').innerHTML=pr?(bg?`<div><b>${bb?nr(bb):'–'}</b><span>begin-BMI</span></div><div><b>${bg.lengte?nr(bg.lengte,0):'–'} cm</b><span>lengte</span></div><div><b>–</b><span>opdaterings is privaat</span></div>`:''):`<div><b>${bmi==null?'–':nr(bmi)}</b><span>BMI${kat?', '+kat:''}</span></div><div><b>${s?nr(Math.abs(s.verloor)):'–'} kg</b><span>${s&&s.verloor<-.05?'bygekom':'verloor'}</span></div><div><b>${s?nr(Math.abs(s.pers)):'–'} %</b><span>van beginmassa</span></div>`;
- $('beginLyn').innerHTML=bg?`Begin: <b>${nr(bg.kg)} kg</b>${bb?`, BMI <b>${nr(bb)}</b>`:''}, ${esc(mooi(bg.datum))}`:'';
+ $('syfers').hidden=pr&&!bg;$('syfers').innerHTML=pr?(bg?`<div><b>${bb?nr(bb):'–'}</b><span>begin-BMI</span></div><div><b>${bg.lengte?nr(bg.lengte,0):'–'} cm</b><span>lengte</span></div><div><b>–</b><span>opdaterings is privaat</span></div>`:''):`<div><b>${bmi==null?'–':nr(bmi)}</b><span>BMI${kat?', '+kat:''}</span></div><div><b>${s?km(Math.abs(s.verloor)):'–'} kg</b><span>${s&&s.verloor<-.05?'bygekom':'verloor'}</span></div><div><b>${s?nr(Math.abs(s.pers)):'–'} %</b><span>van beginmassa</span></div>`;
+ $('beginLyn').innerHTML=bg?`Begin: <b>${km(bg.kg)} kg</b>${bb?`, BMI <b>${nr(bb)}</b>`:''}, ${esc(mooi(bg.datum))}`:'';
  $('blokMassa').hidden=pr;let n='';
  if(e&&!l.bw)n+='<div class="let"><b>Nuut:</b> jou vriende sien nou jou beginmassa en begin-BMI. Kies self of hulle jou opdaterings ook sien.<button class="hoof vol" id="bNuut" style="margin-top:10px">Kyk en stoor</button></div>';
  if(e&&jonk)n+='<div class="let">BMI-reekse vir volwassenes geld nie onder 18 nie. Praat met ’n dokter voor jy probeer afneem.</div>';
@@ -144,7 +145,7 @@ function tekenMassa(){
  else if(e&&vinnig(a))n+='<div class="let">Jy verloor meer as 1,5 kg per week. Stadiger is gewoonlik veiliger. Praat gerus met ’n dokter of dieetkundige.</div>';
  $('let').innerHTML=n;if($('bNuut'))$('bNuut').onclick=()=>profiel();grafiek();
  const r=[...a].reverse(),w=wysAlles?r:r.slice(0,4);
- $('massaLys').innerHTML=w.map(x=>`<${e?'button':'div'} class="ry" data-id="${esc(x.id)}"><b>${nr(x.kg)} kg</b><span class="sag">${esc(mooi(x.datum))}</span>${e?'<i>Verander</i>':''}</${e?'button':'div'}>`).join('')+(r.length>4&&!wysAlles?`<button class="vol" id="alles" style="margin-top:12px">Wys al ${r.length}</button>`:'')+(bmi!=null?'<p class="sag klein" style="margin-top:12px">BMI is ’n rowwe maatstaf vir volwassenes. Dit onderskei nie tussen spier en vet nie.</p>':'');
+ $('massaLys').innerHTML=w.map(x=>`<${e?'button':'div'} class="ry" data-id="${esc(x.id)}"><b>${km(x.kg)} kg</b><span class="sag">${esc(mooi(x.datum))}</span>${e?'<i>Verander</i>':''}</${e?'button':'div'}>`).join('')+(r.length>4&&!wysAlles?`<button class="vol" id="alles" style="margin-top:12px">Wys al ${r.length}</button>`:'')+(bmi!=null?'<p class="sag klein" style="margin-top:12px">BMI is ’n rowwe maatstaf vir volwassenes. Dit onderskei nie tussen spier en vet nie.</p>':'');
 }
 const vinnig=a=>{if(a.length<2)return false;const n=a[a.length-1],t=dagMs(n.datum),b=a.filter(x=>t-dagMs(x.datum)<=35*864e5)[0],w=(t-dagMs(b.datum))/6048e5;return w>=2&&(b.kg-n.kg)/w>1.5};
 const grafiek=()=>{const u=wie(),s=lys(u,'massa'),d=u===ek?priv.doel:null,p=d&&voorspel(s);trek('graf',s.map(x=>({datum:x.datum,kg:x.kg})),'kg','massa',{doel:d?.kg,pad:p?.t&&!p.oud&&!p.verby?p:null})};
@@ -155,13 +156,13 @@ function trek(id,a,een,naam,o={}){
  const t0=dagMs(a[0].datum),ln=a[a.length-1],tl=dagMs(ln.datum),t1=o.pad?Math.min(o.pad.t,tl+Math.max(28*DAG,tl-t0)):tl,L=38,R=W-16,Xt=t=>t1===t0?(L+R)/2:L+8+(t-t0)/(t1-t0)*(R-L-8),X=x=>Xt(dagMs(x.datum)),Y=k=>14+(hi-k)/(hi-lo)*(H-50);let h='';
  for(let k=lo;k<=hi+.01;k+=st)h+=`<path d="M${L} ${Y(k)}H${R}" stroke="var(--lyn)"/><text x="${L-6}" y="${Y(k)+4}" text-anchor="end">${k}</text>`;
  h+=`<text x="${t1===t0?(L+R)/2:L+8}" y="${H-10}" text-anchor="${t1===t0?'middle':'start'}">${mooi(a[0].datum)}</text>`+(t1!==t0?`<text x="${R}" y="${H-10}" text-anchor="end">${mooi(isoDag(new Date(t1)))}</text>`:'');
- if(o.doel)h+=`<path d="M${L} ${Y(o.doel)}H${R}" stroke="var(--groen)" stroke-width="3"/><text x="${L+8}" y="${Y(o.doel)+(o.doel<=ln.kg?-7:17)}" style="fill:var(--ink);font-weight:600">Doel ${nr(o.doel)}</text>`;
+ if(o.doel)h+=`<path d="M${L} ${Y(o.doel)}H${R}" stroke="var(--groen)" stroke-width="3"/><text x="${L+8}" y="${Y(o.doel)+(o.doel<=ln.kg?-7:17)}" style="fill:var(--ink);font-weight:600">Doel ${km(o.doel)}</text>`;
  if(o.pad)h+=`<path d="M${X(ln)} ${Y(ln.kg)}L${Xt(t1)} ${Y(ln.kg+o.pad.w*(t1-tl)/(7*DAG))}" stroke="var(--blou)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;
  h+=`<polyline points="${a.map(x=>X(x).toFixed(1)+','+Y(x.kg).toFixed(1)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
  a.forEach((x,i)=>{if(a.length<40||i===a.length-1)h+=`<circle cx="${X(x)}" cy="${Y(x.kg)}" r="${i===a.length-1?7:4}" fill="var(${i===a.length-1?'--rooi':'--ink'})" stroke="var(--bg)" stroke-width="2"/>`});
  e.innerHTML=h+'<circle class="gm" r="9" fill="none" stroke="var(--rooi)" stroke-width="3" visibility="hidden"/>';
  if(a.length>1)lees.textContent=`Raak aan die grafiek om ’n dag se ${naam} te sien.${o.pad?' Die blou stippellyn wys waarheen jy op pad is.':''}`;
- e.onpointerdown=e.onpointermove=ev=>{const x=ev.clientX-e.getBoundingClientRect().left,n=a.reduce((p,c)=>Math.abs(X(c)-x)<Math.abs(X(p)-x)?c:p),m=e.querySelector('.gm');m.setAttribute('cx',X(n));m.setAttribute('cy',Y(n.kg));m.setAttribute('visibility','visible');lees.textContent=`${mooi(n.datum)}: ${nr(n.kg)} ${een}`};
+ e.onpointerdown=e.onpointermove=ev=>{const x=ev.clientX-e.getBoundingClientRect().left,n=a.reduce((p,c)=>Math.abs(X(c)-x)<Math.abs(X(p)-x)?c:p),m=e.querySelector('.gm');m.setAttribute('cx',X(n));m.setAttribute('cy',Y(n.kg));m.setAttribute('visibility','visible');lees.textContent=`${mooi(n.datum)}: ${een==='kg'?km(n.kg):nr(n.kg)} ${een}`};
 }
 const mateReeks=(a,k)=>a.filter(x=>x[k]>0).map(x=>({datum:x.datum,kg:x[k]}));
 const grafiek2=()=>{const s=mateReeks(lys(wie(),'mate'),maat);if(!$('mateGraf').hidden)trek('graf2',s,'cm',MATE[maat].toLowerCase())};
@@ -195,9 +196,12 @@ function tekenNotas(){
  $('notas').innerHTML=a.length?a.map(x=>`<${T} class="nota" data-id="${esc(x.id)}"><small><b>${esc(TIPES[x.tipe]||'Ander')}</b>, ${esc(mooi(x.datum))}</small>${esc(x.teks)}</${T}>`).join(''):`<p class="sag">${e?'Skryf wat jy geëet het, jou oefening of hoe jy voel.':'Nog geen notas nie.'}</p>`;
 }
 const orde=()=>[...lede.values()].sort((a,b)=>(a.t||0)-(b.t||0));
+// Die vriende wat genooi word. 'n Naam verdwyn uit die waglys sodra daardie vriend homself ingevul het.
+const GROEP=['Durandt','Wynand','Markus','Jaco'],eerste=n=>String(n||'').trim().toLowerCase().split(/\s+/)[0];
+const ope=()=>{const g=new Set([...lede.values()].map(l=>eerste(l.naam)));return GROEP.filter(n=>!g.has(n.toLowerCase()))};
 function tekenVriende(){
- const a=orde().filter(l=>l.id!==ek);
- $('vLys').innerHTML=a.map(l=>{const s=l.deel?.massa?som(lys(l.id,'massa')):null;return`<button class="kaart" data-u="${esc(l.id)}">${avatar(l)}<div><b>${esc(l.naam)}</b><span>${!l.deel?.massa?(l.begin?`Begin: ${nr(l.begin.kg)} kg. Opdaterings is privaat`:'Nog geen beginmassa nie'):!s?'Nog geen massa nie':s.verloor>.05?`${nr(s.verloor)} kg verloor`:'Aan die gang'}</span></div><span aria-hidden="true">›</span></button>`}).join('')+(a.length<3?`<div class="leeg">Nog plek vir ${3-a.length} ${a.length===2?'vriend':'vriende'}. Die eienaar van die app nooi hulle met “Share”, per e-pos, as <b>Editor</b>. Hulle verskyn hier sodra hulle hul naam ingevul het.</div>`:'');
+ const a=orde().filter(l=>l.id!==ek),w=ope().slice(0,Math.max(0,GROEP.length-a.length));
+ $('vLys').innerHTML=a.map(l=>{const s=l.deel?.massa?som(lys(l.id,'massa')):null;return`<button class="kaart" data-u="${esc(l.id)}">${avatar(l)}<div><b>${esc(l.naam)}</b><span>${!l.deel?.massa?(l.begin?`Begin: ${km(l.begin.kg)} kg. Opdaterings is privaat`:'Nog geen beginmassa nie'):!s?'Nog geen massa nie':s.verloor>.05?`${km(s.verloor)} kg verloor`:'Aan die gang'}</span></div><span aria-hidden="true">›</span></button>`}).join('')+(w.length?w.map(n=>`<div class="kaart wag">${avatar({naam:n})}<div><b>${esc(n)}</b><span>${wagLys.has(eerste(n))?`Begin: ${km(wagLys.get(eerste(n)).kg)} kg${wagLys.get(eerste(n)).lengte?`, ${esc(String(wagLys.get(eerste(n)).lengte).replace('.',','))} cm`:''}. `:''}Nog nie aangesluit nie${baas&&wagIdx[eerste(n)]?`. ${esc(wagIdx[eerste(n)])} fotos wag vir sy goedkeuring`:''}</span></div></div>`).join('')+'<div class="leeg">Die eienaar van die app nooi hulle met “Share”, per e-pos, as <b>Editor</b>. Hulle kies dan self hul naam.</div>':'');
 }
 $('vLys').onclick=ev=>{const u=ev.target.closest('[data-u]')?.dataset.u;if(u)wys('vriende',u)};
 let rs='persent';
@@ -240,7 +244,7 @@ $('skryf').onsubmit=async ev=>{ev.preventDefault();const teks=$('gTeks').value.t
   const r=db.collection(`gesels/${ek}/b`).doc();await weer(()=>r.set(b));$('gTeks').value='';gV(null);onder()}catch(e){sê(foutTeks(e))}kn.disabled=false};
 
 // ---------- fotos verklein ----------
-let leerKlaar,leerBesig=false;$('leer').addEventListener('cancel',()=>{leerBesig=false});
+let baas=false,leerKlaar,leerBesig=false;$('leer').addEventListener('cancel',()=>{leerBesig=false});
 function kiesLeer(maks,grens,f,vierkant){leerKlaar={maks,grens,f,vierkant};leerBesig=true;$('leer').value='';$('leer').click()}
 $('leer').onchange=async ev=>{leerBesig=false;const l=ev.target.files[0],k=leerKlaar;if(!l)return;sê('Foto word voorberei…');
  try{const b=await createImageBitmap(l,{imageOrientation:'from-image'}).catch(()=>new Promise((ja,nee)=>{const i=new Image();i.onload=()=>ja(i);i.onerror=nee;i.src=URL.createObjectURL(l)}));
@@ -259,8 +263,8 @@ const datumOk=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d>='1950'&&d<=vandag();
 
 $('bMassa').onclick=()=>{$('mKg').value='';$('mDatum').value=vandag();massaD()};
 const massaD=id=>{$('mDatum').max=vandag();$('dMassa').querySelector('.vee').hidden=!id;maak('dMassa',{rec:id})};
-$('massaLys').onclick=ev=>{if(ev.target.id==='alles'){wysAlles=true;return tekenMassa()}const id=ev.target.closest('button[data-id]')?.dataset.id,x=id&&lys(ek,'massa').find(y=>y.id===id);if(x){$('mKg').value=nr(x.kg);$('mDatum').value=x.datum;massaD(id)}};
-vorm('dMassa',{toets(){const kg=leesNr($('mKg').value),datum=$('mDatum').value;return!(kg>=25&&kg<=400)?{fout:'Vul ’n massa tussen 25 en 400 kg in, bv. 92,4.'}:!datumOk(datum)?{fout:'Kies vandag of ’n vroeër datum.'}:{kg:Math.round(kg*10)/10,datum}},
+$('massaLys').onclick=ev=>{if(ev.target.id==='alles'){wysAlles=true;return tekenMassa()}const id=ev.target.closest('button[data-id]')?.dataset.id,x=id&&lys(ek,'massa').find(y=>y.id===id);if(x){$('mKg').value=km(x.kg);$('mDatum').value=x.datum;massaD(id)}};
+vorm('dMassa',{toets(){const kg=leesNr($('mKg').value),datum=$('mDatum').value;return!(kg>=25&&kg<=400)?{fout:'Vul ’n massa tussen 25 en 400 kg in, bv. 92,4.'}:!datumOk(datum)?{fout:'Kies vandag of ’n vroeër datum.'}:{kg:Math.round(kg*100)/100,datum}},
  async stoor({kg,datum}){const a=lys(ek,'massa'),ou=a.find(x=>x.id===oop.rec),r=ou?plek('massa').doc(ou.id):plek('massa').doc(),v={kg,datum,t:ou?.t||Date.now()};oop.rec=r.id;await weer(()=>r.set(v));const n=sorteer([...a.filter(x=>x.id!==r.id),{...v,id:r.id}]);await opdatPers(n);oop.b=!ou&&n[n.length-1].id===r.id?boodskap(n):null;oop.n=n},na(){oop.b?klaarD(oop.b,oop.n):sê('Gestoor')}});
 $('dMassa').querySelector('.vee').onclick=()=>{const id=oop.rec;seker(lys(ek,'massa')[0]?.id===id&&lys(ek,'massa').length>1?'Dit is jou beginmassa. Jou volgende massa word dan jou beginmassa, en jou vriende sal dit sien.':'Hierdie massa word uitgevee.',async()=>{const a=lys(ek,'massa').filter(x=>x.id!==id);await vee('massa',id);await opdatPers(a)})};
 
@@ -285,14 +289,15 @@ vorm('dFoto',{toets(){const datum=$('fDatum').value;return datumOk(datum)?{datum
  async stoor({datum}){const r=oop.rec?plek('fotos').doc(oop.rec):plek('fotos').doc();oop.rec=r.id;await weer(()=>r.set({img:oop.img,soort:oop.soort,datum,t:Date.now()}));delete(keuse[ek]||{})[oop.soort==='voor'?'l':'r']}});
 
 const pAv=()=>{$('pAv').innerHTML=avatar({naam:$('pNaam').value||'?',foto:oop.foto})};
-function profiel(){if(my()&&!priv.klaar)return sê('Jou data laai nog. Probeer oor ’n oomblik weer.');const m=my(),d=m?.deel||{};$('pTitel').textContent=m?'Jou besonderhede':'Welkom! Wie is jy?';$('pNaam').value=m?.naam||'';$('pLengte').value=priv.lengte?String(priv.lengte).replace('.',','):'';$('pGeb').value=priv.gebore||'';$('pGeb').max=vandag();for(const k of[...SOORTE,'rang'])$('dl_'+k).checked=!!d[k];$('dProfiel').querySelector('.toe').hidden=!m;maak('dProfiel',{foto:m?.foto||''});pAv()}
-$('dProfiel').oncancel=ev=>{if(!my()||besig)ev.preventDefault()};$('dProfiel').onclose=()=>{if(!my())profiel();else vraAan()};$('pNaam').oninput=pAv;
+function profiel(){if(my()&&!priv.klaar)return sê('Jou data laai nog. Probeer oor ’n oomblik weer.');const m=my(),d=m?.deel||{};$('pTitel').textContent=m?'Jou besonderhede':'Welkom! Wie is jy?';$('pNaam').value=m?.naam||'';$('pLengte').value=priv.lengte?String(priv.lengte).replace('.',','):'';$('pGeb').value=priv.gebore||'';$('pGeb').max=vandag();for(const k of[...SOORTE,'rang'])$('dl_'+k).checked=!!d[k];$('dProfiel').querySelector('.toe').hidden=!m;const nk=m||baas?[]:ope();$('pName').hidden=!nk.length;$('pName').innerHTML=nk.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('');$('pBegL').hidden=!!m;$('pBegin').value='';$('pBegW').hidden=true;maak('dProfiel',{foto:m?.foto||''});pAv()}
+$('dProfiel').oncancel=ev=>{if(!my()||besig)ev.preventDefault()};$('dProfiel').onclose=()=>{if(!my())profiel();else vraAan()};$('pName').onclick=ev=>{const n=ev.target.dataset.n;if(n){$('pNaam').value=n;pAv();const w=wagLys.get(eerste(n));$('pBegin').value=w?km(w.kg):'';$('pLengte').value=w?.lengte?String(w.lengte).replace('.',','):'';$('pBegW').hidden=!w;for(const b of $('pName').children)b.setAttribute('aria-pressed',b===ev.target)}};$('pNaam').oninput=pAv;
 $('pKies').onclick=()=>kiesLeer(240,28e3,f=>{oop.foto=f.img;pAv()},true);
-vorm('dProfiel',{toets(){const naam=$('pNaam').value.trim();let c=leesNr($('pLengte').value);if(c>0&&c<3)c*=100;const leeg=!$('pLengte').value.trim();return!naam?{fout:'Vul jou naam in.'}:!leeg&&!(c>=100&&c<=230)?{fout:'Vul jou lengte in cm in, bv. 178.'}:$('pGeb').value&&!(oud($('pGeb').value)>=13&&oud($('pGeb').value)<=110)?{fout:'Kyk weer na jou geboortedatum.'}:{naam,gebore:$('pGeb').value||null,cm:leeg?null:Math.round(c*10)/10}},
- async stoor({naam,cm,gebore}){const vorig=my()?.deel||{},nuut={};for(const k of[...SOORTE,'rang'])nuut[k]=$('dl_'+k).checked;
+vorm('dProfiel',{toets(){const naam=$('pNaam').value.trim();let c=leesNr($('pLengte').value);if(c>0&&c<3)c*=100;const leeg=!$('pLengte').value.trim(),bs=my()?'':$('pBegin').value.trim(),bk=leesNr(bs);return!naam?{fout:'Vul jou naam in.'}:bs&&!(bk>=25&&bk<=400)?{fout:'Vul ’n beginmassa tussen 25 en 400 kg in, bv. 92,4.'}:!leeg&&!(c>=100&&c<=230)?{fout:'Vul jou lengte in cm in, bv. 178.'}:$('pGeb').value&&!(oud($('pGeb').value)>=13&&oud($('pGeb').value)<=110)?{fout:'Kyk weer na jou geboortedatum.'}:{naam,bk:bs?Math.round(bk*100)/100:null,gebore:$('pGeb').value||null,cm:leeg?null:Math.round(c*10)/10}},
+ async stoor({naam,cm,gebore,bk}){const vorig=my()?.deel||{},nuut={};for(const k of[...SOORTE,'rang'])nuut[k]=$('dl_'+k).checked;
   await stoorPriv({lengte:cm,gebore});
+  let ml=lys(ek,'massa');if(bk&&!ml.length){const w=wagLys.get(eerste(naam)),x={kg:bk,datum:w?.kg===bk?w.datum:vandag(),t:Date.now()};oop.mid??=kPriv('massa').doc().id;await weer(()=>kPriv('massa').doc(oop.mid).set(x));ml=[{...x,id:oop.mid}]}
   const eers={};for(const s of SOORTE)eers[s]=!!vorig[s]&&nuut[s];eers.rang=nuut.rang;
-  const vas=d=>({naam,foto:oop.foto||'',deel:d,lengte:d.massa?cm:null,bw:true,ouderdom:oud(gebore),begin:beginVan(lys(ek,'massa'),cm)||my()?.begin||null,persent:d.rang?rangPers(lys(ek,'massa'),cm):null,doelPers:d.rang?doelPers(lys(ek,'massa')):null,t:my()?.t||Date.now()});
+  const vas=d=>({naam,foto:oop.foto||'',deel:d,lengte:d.massa?cm:null,bw:true,ouderdom:oud(gebore),begin:beginVan(ml,cm)||my()?.begin||null,persent:d.rang?rangPers(ml,cm):null,doelPers:d.rang?doelPers(ml):null,t:my()?.t||Date.now()});
   await stoorLid(vas(eers)); // eers toemaak wat privaat word, dan skuif, en laaste oopmaak wat gedeel word
   for(const s of SOORTE)if(!!vorig[s]!==nuut[s])await skuif(s,nuut[s]);
   if(SOORTE.some(s=>eers[s]!==nuut[s]))await stoorLid(vas(nuut));sinkSubs()}});
@@ -311,16 +316,16 @@ $('dToer').onclose=()=>{const n=!priv.toer;priv.toer=true;if(n&&priv.klaar)stoor
 const DTIP={verloor:'Gewig verloor',spiere:'Spiere bou',albei:'Albei: vet verloor en spiere bou'};
 $('dTipes').innerHTML=Object.entries(DTIP).map(([k,v])=>`<label><input type="radio" name="dtip" id="dt_${k}" value="${k}">${v}</label>`).join('');
 const dTip=()=>document.querySelector('[name=dtip]:checked')?.value||'verloor',nouKg=()=>lys(ek,'massa').at(-1)?.kg;
-const dWenk=()=>{const n=nouKg(),t=dTip();$('dWenk').textContent=t==='spiere'?(n?`Jy weeg nou ${nr(n)} kg. Kies ’n mikpunt bo dit. Spiere bou stadig, so begin klein.`:'Spiere bou stadig, so begin met ’n klein mikpunt.'):n?`Jy weeg nou ${nr(n)} kg. ’n Goeie eerste mikpunt is 5 % minder: ${nr(n*.95)} kg.`:'’n Goeie eerste mikpunt is 5 % minder as wat jy nou weeg.'};
+const dWenk=()=>{const n=nouKg(),t=dTip();$('dWenk').textContent=t==='spiere'?(n?`Jy weeg nou ${km(n)} kg. Kies ’n mikpunt bo dit. Spiere bou stadig, so begin klein.`:'Spiere bou stadig, so begin met ’n klein mikpunt.'):n?`Jy weeg nou ${km(n)} kg. ’n Goeie eerste mikpunt is 5 % minder: ${km(n*.95)} kg.`:'’n Goeie eerste mikpunt is 5 % minder as wat jy nou weeg.'};
 $('dTipes').onchange=dWenk;
-function doelD(){const d=priv.doel;$('dt_'+(d?.soort in DTIP?d.soort:'verloor')).checked=true;$('dKg').value=d?nr(d.kg):'';$('dDat').min=vandag();$('dDat').value=d?d.datum||'':vandag()<'2027-12-01'?'2027-12-27':'';$('dDoel').querySelector('.vee').hidden=!d;dWenk();maak('dDoel')}
-vorm('dDoel',{toets(){const kg=Math.round(leesNr($('dKg').value)*10)/10,soort=dTip(),datum=$('dDat').value||null,n=nouKg(),cm=priv.lengte,d=priv.doel,self=d&&d.kg===kg&&d.soort===soort;
+function doelD(){const d=priv.doel;$('dt_'+(d?.soort in DTIP?d.soort:'verloor')).checked=true;$('dKg').value=d?km(d.kg):'';$('dDat').min=vandag();$('dDat').value=d?d.datum||'':vandag()<'2027-12-01'?'2027-12-27':'';$('dDoel').querySelector('.vee').hidden=!d;dWenk();maak('dDoel')}
+vorm('dDoel',{toets(){const kg=Math.round(leesNr($('dKg').value)*100)/100,soort=dTip(),datum=$('dDat').value||null,n=nouKg(),cm=priv.lengte,d=priv.doel,self=d&&d.kg===kg&&d.soort===soort;
   if(oud(priv.gebore)!=null&&oud(priv.gebore)<18)return{fout:'Onder 18 moet ’n dokter eers saam met jou ’n mikpunt kies.'};
   if(!(kg>=25&&kg<=400))return{fout:'Vul ’n mikpunt in kg in, bv. 90.'};
   if(cm&&bmiVan(kg,cm)<18.5)return{fout:`Dit is onder die gesonde reeks vir jou lengte. Kies ${nr(Math.ceil(18.5*(cm/100)**2*10)/10)} kg of meer.`};
   if(datum&&datum<=vandag()&&datum!==d?.datum)return{fout:'Kies ’n datum in die toekoms, of los dit leeg.'};
-  if(!self&&n&&soort==='verloor'&&kg>=n)return{fout:`Jy weeg nou ${nr(n)} kg. Kies ’n laer mikpunt.`};
-  if(!self&&n&&soort==='spiere'&&kg<=n)return{fout:`Jy weeg nou ${nr(n)} kg. Kies ’n hoër mikpunt.`};
+  if(!self&&n&&soort==='verloor'&&kg>=n)return{fout:`Jy weeg nou ${km(n)} kg. Kies ’n laer mikpunt.`};
+  if(!self&&n&&soort==='spiere'&&kg<=n)return{fout:`Jy weeg nou ${km(n)} kg. Kies ’n hoër mikpunt.`};
   return{kg,soort,datum,van:self?d.van??null:n??null,rig:self?d.rig:soort==='spiere'||soort==='albei'&&n&&kg>n?'op':'af'}},
  async stoor(v){await stoorPriv({doel:v});await opdatPers(lys(ek,'massa'))}});
 $('dDoel').querySelector('.vee').onclick=()=>seker('Jou doelwit word verwyder. Jou massas bly.',async()=>{await stoorPriv({doel:null});await opdatPers(lys(ek,'massa'))});
@@ -339,8 +344,8 @@ let vT;function vraAan(){clearTimeout(vT);vT=setTimeout(()=>{ // een vraag op 'n
  if(!priv.doel&&haal('doelUit')!==vryd())return doelD();
  if(weekOop()&&haal('weekUit')!==weekSl())weekD()},350)}
 $('wVelde').innerHTML=Object.entries(MATE).map(([k,v])=>`<label class="v">${v}<input id="wm_${k}" type="text" inputmode="decimal" autocomplete="off"></label>`).join('');
-function weekD(){const g=lys(ek,'mate');$('wKg').value='';$('wKg').placeholder=nouKg()?'laas '+nr(nouKg()):'bv. 92,4';for(const k in MATE){const l=mateReeks(g,k).at(-1);$('wm_'+k).value='';$('wm_'+k).placeholder=l?'laas '+nr(l.kg):''}$('wTeks').value='';$('wGroep').checked=true;maak('dWeek',{ids:{}})}
-vorm('dWeek',{toets(){const s=$('wKg').value.trim(),v={kg:null,mate:{},teks:$('wTeks').value.trim(),groep:$('wGroep').checked};if(s){const kg=leesNr(s);if(!(kg>=25&&kg<=400))return{fout:'Vul ’n massa tussen 25 en 400 kg in, bv. 92,4.'};v.kg=Math.round(kg*10)/10}
+function weekD(){const g=lys(ek,'mate');$('wKg').value='';$('wKg').placeholder=nouKg()?'laas '+km(nouKg()):'bv. 92,4';for(const k in MATE){const l=mateReeks(g,k).at(-1);$('wm_'+k).value='';$('wm_'+k).placeholder=l?'laas '+nr(l.kg):''}$('wTeks').value='';$('wGroep').checked=true;maak('dWeek',{ids:{}})}
+vorm('dWeek',{toets(){const s=$('wKg').value.trim(),v={kg:null,mate:{},teks:$('wTeks').value.trim(),groep:$('wGroep').checked};if(s){const kg=leesNr(s);if(!(kg>=25&&kg<=400))return{fout:'Vul ’n massa tussen 25 en 400 kg in, bv. 92,4.'};v.kg=Math.round(kg*100)/100}
   for(const k in MATE){const m=$('wm_'+k).value.trim();if(!m)continue;const c=leesNr(m);if(!(c>=10&&c<=250))return{fout:`Kyk weer na ${MATE[k].toLowerCase()}. Vul cm in, bv. 94,5.`};v.mate[k]=Math.round(c*10)/10}
   return v.kg||Object.keys(v.mate).length?v:{fout:'Vul jou massa of ten minste een maat in.'}},
  async stoor(v){const i=oop.ids??={},t=i.t??=Date.now(),datum=vandag(),a=lys(ek,'massa'),nuwe=s=>i[s]??=plek(s).doc().id;let n=a;
@@ -358,17 +363,44 @@ document.addEventListener('visibilitychange',()=>vraAan());
 {const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+((5-n.getDay()+7)%7)),k=isoDag(d).replace(/-/g,'');
 $('kal').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Saam ligter: Hoe was julle week?',dates:`${k}T150000/${k}T151500`,ctz:'Africa/Johannesburg',recur:'RRULE:FREQ=WEEKLY;BYDAY=FR',details:'Maak Saam ligter oop, weeg, en vertel die groep hoe jou week was.'})}
 
+// ---------- fotos wat op goedkeuring wag ----------
+// Die eienaar hou 'n vriend se fotos privaat (wagIdx tel hulle), en stuur dit na daardie vriend se eie posbus sodra hy aangesluit het.
+// Net die vriend self en die eienaar kan die posbus lees. Die groep sien niks voordat die vriend dit goedkeur nie.
+let wagIdx={},pos=[];
+const wagK=n=>db.collection(`data/users/${ek}/lists/wag-${n}`),wagD=()=>db.doc(`data/users/${ek}/wagfotos`),posK=u=>db.collection(`pos/${u}/fotos`);
+function luisterPos(){
+ posK(ek).onSnapshot(q=>{pos=sorteer(kry(q));tekenKeur()},stil);
+ if(baas)wagD().onSnapshot(s=>{wagIdx=s.data()||{};teken()},stil);
+}
+function tekenStuur(){
+ const r=baas?[...lede.values()].filter(l=>l.id!==ek&&wagIdx[eerste(l.naam)]>0):[];
+ $('vStuur').innerHTML=r.map(l=>`<div class="let"><b>${esc(l.naam)} het aangesluit.</b> Stuur sy ${esc(wagIdx[eerste(l.naam)])} fotos vir hom om goed te keur. Net hy sien dit.<button class="hoof vol" data-s="${esc(l.id)}" style="margin-top:10px">Stuur vir ${esc(l.naam)}</button></div>`).join('');
+}
+$('vStuur').onclick=async ev=>{const k=ev.target,u=k.dataset.s;if(!u||k.disabled)return;const n=eerste(lede.get(u).naam);k.disabled=true;k.textContent='Stuur tans…';
+ try{const q=await weer(()=>wagK(n).get());for(const d of q.docs)await weer(()=>posK(u).doc(d.id).set({...d.data()}));for(const d of q.docs)await weer(()=>wagK(n).doc(d.id).delete());const o={...wagIdx};delete o[n];await weer(()=>wagD().set(o));sê('Gestuur. Hy kan dit nou goedkeur.')}catch(e){sê(foutTeks(e));k.disabled=false;k.textContent='Probeer weer'}};
+function tekenKeur(){
+ const e=$('keur');e.hidden=!(pos.length&&my()&&wie()===ek);if(e.hidden)return;const d=my().deel.fotos;
+ e.innerHTML=`<b>Keur jou fotos goed</b><p>Hierdie ${pos.length} ${pos.length===1?'foto is':'fotos is'} vir jou gestuur. Die groep sien dit nog nie.</p><div class="strook">${pos.map(x=>`<button data-p="${esc(x.id)}"><img src="${beeld(x.img)}" alt="">${soortN(x)}, ${esc(mooi(x.datum))}</button>`).join('')}</div><div class="onder">${d?'<button class="hoof" data-k="privaat">Keur goed (die groep sien jou fotos)</button>':'<button class="hoof" data-k="privaat">Keur goed, net ek sien dit</button><button data-k="deel">Keur goed en deel my fotos met die groep</button>'}<button class="plat" data-k="vee">Vee hierdie fotos uit</button></div>`;
+}
+$('keur').onclick=async ev=>{const b=ev.target.closest('[data-p]'),k=ev.target.dataset.k;if(b){const x=pos.find(y=>y.id===b.dataset.p);if(x)kykFoto(x.img,`${soortN(x)}, ${mooi(x.datum)}`);return}
+ if(k==='vee')return seker('Hierdie fotos word vir altyd uitgevee.',async()=>{for(const x of [...pos])await weer(()=>posK(ek).doc(x.id).delete())});
+ if(!k||besig)return;besig=true;for(const y of $('keur').querySelectorAll('.onder button'))y.disabled=true;ev.target.textContent='Stoor tans…';
+ try{const l=[...pos];for(const x of l){const{id,...v}=x;await weer(()=>plek('fotos').doc(id).set(v))}
+  if(k==='deel'){await skuif('fotos',true);await stoorLid({deel:{...my().deel,fotos:true}})}
+  for(const x of l)await weer(()=>posK(ek).doc(x.id).delete());sê('Fotos goedgekeur')}catch(e){sê(foutTeks(e))}besig=false;teken()};
+
 // ---------- begin ----------
-const VELDE=['gTeks','pNaam','pLengte','pGeb','dl_massa','dl_mate','dKg','dDat',...Object.keys(DTIP).map(k=>'dt_'+k),'wKg','wTeks','wGroep',...Object.keys(MATE).map(k=>'wm_'+k),'maDatum',...Object.keys(MATE).map(k=>'ma_'+k),'dl_fotos','dl_notas','dl_rang','mKg','mDatum','nTeks','nDatum','nt_kos','nt_oefening','nt_gevoel','nt_ander','fDatum'];
+const VELDE=['gTeks','pNaam','pLengte','pGeb','pBegin','dl_massa','dl_mate','dKg','dDat',...Object.keys(DTIP).map(k=>'dt_'+k),'wKg','wTeks','wGroep',...Object.keys(MATE).map(k=>'wm_'+k),'maDatum',...Object.keys(MATE).map(k=>'ma_'+k),'dl_fotos','dl_notas','dl_rang','mKg','mDatum','nTeks','nDatum','nt_kos','nt_oefening','nt_gevoel','nt_ander','fDatum'];
 const val=e=>/checkbox|radio/.test(e.type)?e.checked:e.value;
 async function begin(h){
  h=h&&h.v?h:null;const t=setTimeout(()=>{if(!my())$('wagTeks').textContent='Dit neem langer as gewoonlik. Kyk of jy internet het. Die app probeer aanhou.'},10000);
  const C=window.claude;if(!C?.use)return clearTimeout(t),wag('Maak die app in Claude oop om te begin.');
  const[d,user]=await Promise.all([C.use('db'),C.use('user')]);db=d;ek=await user?.id();
  if(!db||!ek){clearTimeout(t);return wag('Teken eers by Claude aan, en maak dan die app weer oop.')}
+ baas=(await user.isOwner?.())??false;
  if(await user.canEdit()===false){clearTimeout(t);return wag('Jy het nog net kyk-toegang. Vra die persoon wat jou genooi het om jou as Editor by te voeg.')}
- let klaar=false;luisterEie();
- db.collection('lede').onSnapshot(q=>{lede.clear();for(const l of kry(q))if(l.deel)lede.set(l.id,l);
+ let klaar=false;luisterEie();luisterPos();
+ db.collection('lede').onSnapshot(q=>{lede.clear();wagLys.clear();for(const l of kry(q))if(l.deel)lede.set(l.id,l);else if(l.wag&&l.kg>0)wagLys.set(eerste(l.naam),l);
   if(!my()){if(q.metadata.fromCache)return;clearTimeout(t);if(!$('dProfiel').open){$('wagTeks').textContent='';profiel();herstel()}return}
   clearTimeout(t);if(!klaar){klaar=true;wys(h?.tab||'ek',lede.has(h?.kyk)?h.kyk:null);herstel()}else{sinkSubs();teken()}ruimOp();vraAan();
  },e=>{clearTimeout(t);wag('Die app kan nie nou jou groep se data kry nie. Maak dit toe en probeer weer.');stil(e)});

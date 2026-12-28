@@ -4,7 +4,7 @@
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="'n Afrikaanse gewigsverlies-app vir 'n klein vriendegroep. Elke lid het sy eie afdeling met profielfoto, massa, BMI, liggaamsmate, 'n grafiek, voor- en na-fotos en notas, en kies self wat die ander sien. Daar is ook 'n groepsgesprek met fotos 'n weeklikse weegvraag, 'n eie doelwit met voorspelling en 'n ranglys volgens persentasie. Kleurvolle skaal-ontwerp met skuins strepe in blou, geel, swart, groen en rooi, met groot knoppies. Weight loss tracker, group challenge, chat.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="saam-bou" content="1798373104-ed42">
+<meta name="saam-bou" content="1798444813-069b">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="icon-192.png">
@@ -79,6 +79,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
   <button id="bMassa" class="hoof vol" style="margin-top:16px;background:#fff;color:#111">Voeg massa by</button>
  </div></div>
  <div class="kol">
+  <div id="keur" class="let" style="margin-top:20px" hidden></div>
   <div id="weekVraag" class="let" style="margin-top:20px" hidden><h2>Dis tyd vir jou weeklikse weeg</h2><p style="margin-bottom:10px">Vul jou massa en mate op een plek in.</p><button id="bWeek" class="hoof vol">Vul nou in</button></div>
   <div class="blok" id="blokDoel" hidden><h2>My doelwit</h2><div id="doel"></div></div>
   <div class="blok" id="blokMassa"><h2>Massa oor tyd</h2><p id="beginLyn" style="margin:-6px 0 12px"></p><svg id="graf" class="grf" role="img" aria-label="Grafiek van massa oor tyd"></svg><p id="grafLees" class="sag klein" aria-live="polite"></p><div id="let"></div><div id="massaLys"></div></div>
@@ -94,12 +95,14 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 .kaart{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;margin-top:12px;min-height:84px}
 .kaart div{flex:1}.kaart b{display:block;font-size:20px;line-height:1.2;overflow-wrap:anywhere}.kaart span:not(.av){font-weight:400;color:var(--sag);font-size:16px}
 a.kal{display:grid;place-items:center;text-align:center;min-height:52px;padding:10px 18px;border-radius:14px;background:var(--geel);color:var(--opgeel);font-weight:600;text-decoration:none;margin-top:12px}
+#keur [data-k=deel]{background:var(--bg);border:2px solid var(--ink)}
+.wag{background:none;border:2px dashed var(--lyn);border-radius:14px}.wag .av{background:var(--vlak);color:var(--sag)}
 .leeg{border:2px dashed var(--lyn);border-radius:14px;padding:16px;margin-top:12px;color:var(--sag)}
 .wen{padding:14px 0;border-bottom:1px solid var(--lyn);display:grid;grid-template-columns:40px 56px minmax(0,1fr) auto;gap:12px;align-items:center}
 .wen>strong{font-size:21px;font-weight:750;width:40px;height:40px;border-radius:50%;display:grid;place-items:center}.p1{background:#d9a92f;color:#201600}.p2{background:#b9bec3;color:#15191c}.p3{background:#bd7748;color:#1c0d03}.wen b{overflow-wrap:anywhere;line-height:1.2;display:block}.wen em{font-style:normal;font-weight:700;font-size:21px;white-space:nowrap}
-.balk{height:12px;border-radius:6px;background:var(--vlak);margin-top:7px;overflow:hidden}.balk i{display:block;height:100%;border-radius:6px;background:var(--blou)}.wen:nth-child(2) i{background:var(--goud)}.wen:nth-child(3) i{background:var(--groen)}.wen:nth-child(4) i{background:var(--koraal)}
+.balk{height:12px;border-radius:6px;background:var(--vlak);margin-top:7px;overflow:hidden}.balk i{display:block;height:100%;border-radius:6px;background:var(--blou)}.wen:nth-child(2) i{background:var(--goud)}.wen:nth-child(3) i{background:var(--groen)}.wen:nth-child(4) i{background:var(--koraal)}.wen:nth-child(5) i{background:var(--ink)}
 </style>
-<section id="vriende" hidden><div class="geel"><div class="kol"><h1>Vriende</h1><p class="plaaslik" hidden style="margin-top:8px;font-size:15px">Hierdie weergawe stoor alles net op jou eie foon. Vriende se data wys hier nie.</p></div></div><div class="kol" id="vLys"></div><div class="kol" style="padding-bottom:28px"><div class="let" style="margin-top:20px"><h2>Vrydag se herinnering</h2><p>“Hoe was julle week?” elke Vrydag om 15:00. Sit dit in jou eie Google Kalender, dan laat weet jou foon jou.</p><a class="kal" id="kal" target="_blank" rel="noopener">Sit in my kalender</a></div></div></section>
+<section id="vriende" hidden><div class="geel"><div class="kol"><h1>Vriende</h1><p class="plaaslik" hidden style="margin-top:8px;font-size:15px">Hierdie weergawe stoor alles net op jou eie foon. Vriende se data wys hier nie.</p></div></div><div class="kol" id="vStuur"></div><div class="kol" id="vLys"></div><div class="kol" style="padding-bottom:28px"><div class="let" style="margin-top:20px"><h2>Vrydag se herinnering</h2><p>“Hoe was julle week?” elke Vrydag om 15:00. Sit dit in jou eie Google Kalender, dan laat weet jou foon jou.</p><a class="kal" id="kal" target="_blank" rel="noopener">Sit in my kalender</a></div></div></section>
 <section id="rang" hidden><div class="geel"><div class="kol"><h1>Ranglys</h1><p id="rTeks" style="margin-top:6px"></p></div></div><div class="kol twee" id="rKies"><button data-r="persent">Gewig verloor</button><button data-r="doelPers">Doelwit bereik</button></div><div class="kol" id="rLys" style="padding-bottom:28px"></div></section>
 
 <style>
@@ -144,9 +147,11 @@ dialog label.v{display:block;font-weight:600;margin-bottom:14px}dialog label.v>i
 #rooster{position:fixed;inset:14px 16px auto;margin:0 auto;width:fit-content;max-width:440px;z-index:9;background:var(--knop);color:var(--opknop);padding:14px 18px;border-radius:14px;text-align:center;border:0}
 </style>
 <dialog id="dProfiel"><form method="dialog"><h2 id="pTitel">Jou besonderhede</h2>
+<div id="pName" class="twee" style="margin:0 0 14px" hidden></div>
 <div id="pFoto"><span id="pAv"></span><button type="button" id="pKies">Kies profielfoto</button></div>
 <label class="v">Naam<input id="pNaam" type="text" maxlength="30" autocomplete="off"></label>
 <label class="v">Lengte in cm<input id="pLengte" type="text" inputmode="decimal" autocomplete="off" placeholder="bv. 178"></label>
+<label class="v" id="pBegL">Beginmassa in kg<input id="pBegin" type="text" inputmode="decimal" autocomplete="off" placeholder="bv. 92,4"><small id="pBegW" class="sag" style="font-weight:400" hidden>Dit is vooraf vir jou ingevul. Verander dit as dit nie reg is nie.</small></label>
 <label class="v">Geboortedatum<input id="pGeb" type="date" min="1915-01-01"></label>
 <p style="font-weight:600">Wat mag jou vriende sien?</p>
 <label class="sk"><span>My opgedateerde massa en BMI<small>Alles ná jou beginmassa</small></span><input type="checkbox" id="dl_massa"></label>
