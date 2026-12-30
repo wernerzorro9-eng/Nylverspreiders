@@ -1017,7 +1017,7 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
   function closeG(){gv.hidden=true;gReset();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
   vopen.addEventListener('click',function(e){e.preventDefault();if(!vimg.src)return;gimg.src=wmDone[viewPages[vi].f]||vimg.src;document.getElementById('gprev').disabled=vi<=0;document.getElementById('gnext').disabled=vi>=viewPages.length-1;document.getElementById('gcount').textContent=(vi+1)+' / '+viewPages.length;wmURL(viewPages[vi].f).then(function(u){gimg.src=u}).catch(function(){});gReset();
     document.getElementById('ghint').textContent=lang==='af'?(matchMedia('(pointer:fine)').matches?'Rol die muiswiel om in en uit te zoem \u00b7 sleep om te skuif':'Vee links of regs om te blaai · knyp om te zoem'):(matchMedia('(pointer:fine)').matches?'Scroll the mouse wheel to zoom in and out \u00b7 drag to move':'Swipe left or right to browse · pinch to zoom');gv.hidden=false;var gh=document.getElementById('ghint');gh.style.opacity=1;clearTimeout(window._ghT);window._ghT=setTimeout(function(){gh.style.opacity=0},2800);
-    try{if(gv.requestFullscreen)gv.requestFullscreen().catch(function(){})}catch(err){}});
+    });
   document.getElementById('gx').addEventListener('click',closeG);
   // left / right through the pages while in the full view (buttons, swipe, arrow keys)
   function gShow(){var v=viewPages[vi],k=v.f;gReset();
